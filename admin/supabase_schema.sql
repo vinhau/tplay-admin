@@ -119,7 +119,22 @@ create table if not exists public.push_notifications (
   created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
 );
 
--- RLS: mọi tài khoản đã đăng nhập (authenticated) đều có quyền quản trị
+-- Danh sách email có quyền admin
+create table if not exists public.admin_emails (
+  email text primary key
+);
+
+insert into public.admin_emails (email) values
+  ('ausoi1998@gmail.com')
+on conflict (email) do nothing;
+
+alter table public.admin_emails enable row level security;
+drop policy if exists "admin_read_self" on public.admin_emails;
+create policy "admin_read_self" on public.admin_emails
+  for select to authenticated
+  using (lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- RLS: chỉ email nằm trong public.admin_emails mới có toàn quyền quản trị
 do $$
 declare
   t text;
@@ -131,6 +146,11 @@ begin
   loop
     execute format('alter table public.%I enable row level security;', t);
     execute format('drop policy if exists "admin_all_%I" on public.%I;', t, t);
-    execute format('create policy "admin_all_%I" on public.%I for all to authenticated using (true) with check (true);', t, t);
+    execute format(
+      'create policy "admin_all_%I" on public.%I for all to authenticated ' ||
+      'using (exists (select 1 from public.admin_emails a where lower(a.email) = lower(coalesce(auth.jwt() ->> ''email'', '''')))) ' ||
+      'with check (exists (select 1 from public.admin_emails a where lower(a.email) = lower(coalesce(auth.jwt() ->> ''email'', ''''))));',
+      t, t
+    );
   end loop;
 end $$;
