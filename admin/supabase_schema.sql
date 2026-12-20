@@ -1,0 +1,136 @@
+-- TPlay Auto Admin - Supabase Schema
+-- Chạy toàn bộ script này trong Supabase Dashboard -> SQL Editor -> New query
+
+create table if not exists public.app_users (
+  uid text primary key default gen_random_uuid()::text,
+  identifier text not null,
+  plan text not null default 'trial',
+  expires_at bigint,
+  dashboards text[] not null default '{}',
+  free_dash_standard int not null default 0,
+  free_dash_any int not null default 0,
+  paid bigint not null default 0,
+  device_name text,
+  device_since bigint,
+  referral text,
+  referred int not null default 0,
+  trial_denied boolean not null default false,
+  clock_skew bigint not null default 0,
+  clock_skew_at bigint,
+  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create index if not exists idx_app_users_identifier on public.app_users (identifier);
+
+create table if not exists public.orders (
+  id bigserial primary key,
+  code text unique not null,
+  uid text,
+  identifier text,
+  type text not null default 'plan',
+  plan text not null,
+  amount bigint not null default 0,
+  received bigint not null default 0,
+  usd numeric,
+  currency text not null default 'VND',
+  promo text,
+  has_referrer boolean not null default false,
+  status text not null default 'pending',
+  paid_at bigint,
+  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create index if not exists idx_orders_created_at on public.orders (created_at desc);
+
+create table if not exists public.promos (
+  code text primary key,
+  percent int not null default 0,
+  bonus_days int not null default 0,
+  used int not null default 0,
+  max_uses int not null default 0,
+  expires_at bigint,
+  plans text[] not null default '{}',
+  active boolean not null default true,
+  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create table if not exists public.app_config (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+insert into public.app_config (key, value) values
+  ('plan_promos', '{"enabled": false}'::jsonb),
+  ('popup', '{"enabled": false}'::jsonb)
+on conflict (key) do nothing;
+
+create table if not exists public.app_logs (
+  id text primary key default gen_random_uuid()::text,
+  ref text,
+  uid text,
+  identifier text,
+  app text,
+  device text,
+  note text,
+  text text,
+  at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create table if not exists public.app_crashes (
+  id bigserial primary key,
+  app text,
+  device text,
+  android text,
+  trace text,
+  crashed_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create table if not exists public.drive_stats (
+  day text primary key,
+  drives int not null default 0,
+  bad int not null default 0,
+  problems jsonb not null default '{}'::jsonb,
+  audio jsonb not null default '{}'::jsonb,
+  phones jsonb not null default '{}'::jsonb,
+  cars jsonb not null default '{}'::jsonb
+);
+
+create table if not exists public.drive_bad_reports (
+  id bigserial primary key,
+  phone text,
+  car text,
+  app text,
+  dur_s int not null default 0,
+  problems text[] not null default '{}',
+  audio text,
+  err text,
+  at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create table if not exists public.push_notifications (
+  id bigserial primary key,
+  target text not null,
+  query text,
+  title text not null,
+  body text not null,
+  action text not null default 'home',
+  url text,
+  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+-- RLS: mọi tài khoản đã đăng nhập (authenticated) đều có quyền quản trị
+do $$
+declare
+  t text;
+begin
+  for t in select unnest(array[
+    'app_users', 'orders', 'promos', 'app_config',
+    'app_logs', 'app_crashes', 'drive_stats', 'drive_bad_reports', 'push_notifications'
+  ])
+  loop
+    execute format('alter table public.%I enable row level security;', t);
+    execute format('drop policy if exists "admin_all_%I" on public.%I;', t, t);
+    execute format('create policy "admin_all_%I" on public.%I for all to authenticated using (true) with check (true);', t, t);
+  end loop;
+end $$;

@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TPlay Auto · Quản trị</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0f19;--card:#151c2c;--fg:#e3e7f2;--mut:#a9b2c6;--pri:#2f6bff;--ok:#2bb673;--err:#ff8a80;--amb:#ffb020}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:860px;margin:0 auto;padding:20px 14px}h1{font-size:22px}h2{font-size:18px;margin:4px 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
+input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #2c3446;background:#0e1422;color:var(--fg);font-size:15px;margin:4px 0}
+button{padding:9px 14px;border-radius:12px;border:0;background:var(--pri);color:#fff;font-size:14px;cursor:pointer;margin:3px 6px 3px 0}
+button.sec{background:#26324a}button.dan{background:#9b2c2c}
+.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+.tabs button{background:#26324a}.tabs button.on{background:var(--pri)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:#0e1422;border-radius:14px;padding:12px}.kpi b{font-size:22px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #2c3446;text-align:left;vertical-align:top}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:8px}.bars div{flex:1;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+pre{white-space:pre-wrap;background:#0e1422;padding:10px;border-radius:10px;max-height:300px;overflow:auto;font-size:12px}
+.app-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
+.app-lite{background:#123c2d;color:#4ade80;border:1px solid #1f6f50}
+.app-auto{background:#162952;color:#93c5fd;border:1px solid #294b91}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:92%;margin:0;padding:10px 16px;border-radius:12px;background:#151c2c;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14px}#msg:empty{display:none}
+</style></head><body><main>
+<h1>TPlay Auto · Quản trị <button class="sec" id="out" onclick="logout()" style="display:none;float:right;width:auto;font-size:13px;padding:6px 12px">Đăng xuất</button></h1>
+<div class="card" id="login">
+  <p class="mut">Đăng nhập bằng tài khoản quản trị Supabase (email + mật khẩu).</p>
+  <input id="em" placeholder="Email quản trị" autocomplete="username"><input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+  <button onclick="login()">Đăng nhập</button>
+  <button class="sec" onclick="signup()">Đăng ký tài khoản</button>
+</div>
+<div id="app" style="display:none">
+  <div class="tabs row" style="margin-bottom:12px"><button class="on" data-t="stats">Thống kê</button><button data-t="orders">Đơn hàng</button><button data-t="users">Khách hàng</button><button data-t="logs">Nhật ký</button><button data-t="promos">Mã khuyến mãi</button><button data-t="crashes">Lỗi app</button><button data-t="drives">Thống kê lỗi</button><button data-t="push">Gửi thông báo</button></div>
+  <section id="t-stats"><div class="card" id="stats">Đang tải…</div></section>
+  <section id="t-orders" style="display:none">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="flex:1">Lịch sử đơn hàng</h2><button class="sec" onclick="loadOrders()" style="flex:0;white-space:nowrap">Làm mới</button></div>
+      <div class="row" style="margin-bottom:6px">
+        <input id="oq" placeholder="Tìm theo mã đơn (VD: 8UM2W8), SĐT, email hoặc tên gói..." style="flex:3" oninput="renderOrders()" onkeydown="if(event.key==='Enter')searchOrderCode()">
+        <button onclick="searchOrderCode()" style="flex:0;white-space:nowrap">Tra mã đơn</button>
+      </div>
+      <div class="tabs row" id="of" style="margin-bottom:6px">
+        <button class="on" data-f="paid">Đã thanh toán</button>
+        <button data-f="plan">Gia hạn / Gói</button>
+        <button data-f="dashboard">Bảng lái</button>
+        <button data-f="pending">Chờ / Thiếu tiền</button>
+        <button data-f="all">Tất cả</button>
+      </div>
+      <div id="olist">Đang tải…</div>
+    </div>
+  </section>
+  <section id="t-users" style="display:none">
+    <div class="card"><div class="row"><input id="q" placeholder="Số điện thoại hoặc email khách" style="flex:3"><button onclick="find()" style="flex:0">Tìm</button></div></div>
+    <div class="card" id="res" style="display:none"></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="flex:1">Danh sách khách hàng</h2><button class="sec" onclick="loadUsers()" style="flex:0">Làm mới</button></div>
+      <div class="tabs row" id="uf" style="margin-bottom:6px"><button class="on" data-f="all">Tất cả</button><button data-f="trial">Đang dùng thử</button><button data-f="paid">Đã mua, còn hạn</button><button data-f="lifetime">Vĩnh viễn</button><button data-f="expired">Hết hạn</button></div>
+      <input id="uq" placeholder="Lọc nhanh theo SĐT, email hoặc tên máy" oninput="renderUsers()">
+      <div id="ulist">Đang tải…</div></div>
+  </section>
+  <section id="t-logs" style="display:none">
+    <div class="card">
+      <div class="row"><input id="lq" placeholder="Mã nhật ký khách gửi (VD: SD5DUG) — để trống để xem mới nhất" style="flex:3"><button onclick="loadLogs()" style="flex:0">Tìm</button></div>
+      <div class="tabs row" id="lf" style="margin-top:8px"><button class="on" data-a="all">Tất cả</button><button data-a="auto">TPlay Auto</button><button data-a="lite">TPlay Lite</button></div>
+    </div>
+    <div class="card" id="logs">Đang tải…</div>
+  </section>
+  <section id="t-promos" style="display:none">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="flex:1;margin:0">🎁 Khuyến mãi tặng bảng lái theo gói</h2>
+        <span id="pp_status" class="mut" style="flex:0;white-space:nowrap">Đang tải…</span>
+      </div>
+      <p class="mut">Tự động tặng bảng lái khi khách mua gói (VietQR &amp; PayPal). Có thể cho khách tự chọn hoặc admin chọn sẵn.</p>
+      <div class="row" style="align-items:center">
+        <label style="flex:1"><input type="checkbox" id="pp_en" style="width:auto"> <b>Bật khuyến mãi tặng bảng lái</b></label>
+        <input id="pp_exp" type="date" title="Ngày hết hạn (để trống = không giới hạn)" style="flex:1">
+      </div>
+      <div id="pp_plans" style="display:flex;flex-direction:column;gap:12px;margin:10px 0"></div>
+      <div class="row">
+        <button onclick="savePlanPromos()">Lưu khuyến mãi gói</button>
+        <button class="dan" onclick="disablePlanPromos()">Tắt khuyến mãi</button>
+      </div>
+    </div>
+    <div class="card"><h2>Tạo / sửa mã</h2>
+      <div class="row"><input id="pc" placeholder="Mã (VD: TET2027)"><input id="pp" type="number" placeholder="% giảm (0-100)"><input id="pd" type="number" placeholder="Tặng thêm ngày"></div>
+      <div class="row"><input id="pm" type="number" placeholder="Số lần dùng tối đa (0 = không giới hạn)"><input id="pe" type="date" title="Hết hạn"></div>
+      <div class="row"><label><input type="checkbox" class="pl" value="month" checked style="width:auto"> 1 tháng</label><label><input type="checkbox" class="pl" value="year" checked style="width:auto"> 1 năm</label><label><input type="checkbox" class="pl" value="lifetime" checked style="width:auto"> Vĩnh viễn</label></div>
+      <button onclick="savePromo()">Lưu mã</button></div>
+    <div class="card" id="promos">Đang tải…</div>
+  </section>
+  <section id="t-drives" style="display:none"><div class="card" id="drives">Đang tải…</div></section>
+  <section id="t-crashes" style="display:none">
+    <div class="card"><div class="tabs row" id="cf"><button class="on" data-a="all">Tất cả</button><button data-a="auto">TPlay Auto</button><button data-a="lite">TPlay Lite</button></div></div>
+    <div class="card" id="crashes">Đang tải…</div>
+  </section>
+  <section id="t-push" style="display:none">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="flex:1;margin:0">Popup trong app (có hình ảnh)</h2>
+        <span id="pop_status" class="mut" style="flex:0;white-space:nowrap">Đang tải…</span>
+      </div>
+      <p class="mut">Tự hiện 1 popup đẹp ngay khi khách mở TPlay Auto trên điện thoại (bản 1.7.8 trở lên). Không hiện trên màn hình ô tô khi đang lái.</p>
+      <div class="row">
+        <select id="pop_target">
+          <option value="all">Hiện cho: Tất cả người dùng</option>
+          <option value="trial">Chỉ khách đang dùng thử</option>
+          <option value="paid">Chỉ khách đã mua</option>
+          <option value="expired">Chỉ khách đã hết hạn</option>
+        </select>
+        <select id="pop_action" onchange="$('pop_url').style.display=this.value==='url'?'':'none'">
+          <option value="close">Nút bấm: Đóng popup</option>
+          <option value="dashboards">Nút bấm: Mở kho Bảng lái</option>
+          <option value="renew">Nút bấm: Mở gói / Gia hạn</option>
+          <option value="update">Nút bấm: Kiểm tra cập nhật</option>
+          <option value="url">Nút bấm: Mở link web / Zalo</option>
+        </select>
+      </div>
+      <input id="pop_title" placeholder="Tiêu đề popup (VD: Ra mắt bộ 15 xe 3D Studio mới!)" maxlength="120">
+      <textarea id="pop_body" placeholder="Nội dung thông báo..." maxlength="1500" rows="3"></textarea>
+      <div class="row">
+        <input id="pop_btn" placeholder="Chữ nút bấm (VD: Xem ngay)" maxlength="40">
+        <input id="pop_url" placeholder="https://zalo.me/... hoặc https://..." style="display:none">
+      </div>
+      <div class="row" style="align-items:center;margin-top:4px">
+        <input id="pop_img_url" placeholder="Dán link ảnh (https://...) hoặc chọn ảnh từ máy bên cạnh" oninput="previewPopupImg(this.value)" style="flex:3">
+        <label style="flex:0;white-space:nowrap;cursor:pointer;padding:9px 14px;border-radius:12px;background:#26324a;color:#fff;font-size:14px">
+          Chọn ảnh <input type="file" id="pop_file" accept="image/*" style="display:none" onchange="pickPopupImage(this)">
+        </label>
+        <button class="sec" type="button" style="flex:0;white-space:nowrap" onclick="clearPopupImg()">Xóa ảnh</button>
+      </div>
+      <div id="pop_preview_wrap" style="display:none;margin-top:8px">
+        <img id="pop_preview" style="max-width:100%;max-height:220px;border-radius:14px;border:1px solid #2c3446;display:block">
+      </div>
+      <div style="margin-top:8px">
+        <button onclick="savePopup(true)">Lưu &amp; Bật Popup (hiện cho mọi người)</button>
+        <button class="sec" onclick="savePopup(false)">Lưu (không hiện lại người đã đóng)</button>
+        <button class="dan" onclick="disablePopup()">Tắt Popup</button>
+      </div>
+    </div>
+    <div class="card"><h2>Gửi thông báo đẩy (Push Notification)</h2>
+    <p class="mut">Khách nhận ngay trên thanh thông báo, kể cả khi không mở app. Chỉ máy cài TPlay Auto 1.4.8 trở lên và có dịch vụ Google Play mới nhận được.</p>
+    <div class="row"><select id="ptarget" onchange="$('pq').style.display=this.value==='user'?'':'none'">
+      <option value="all">Tất cả người cài app</option><option value="user">Một khách</option><option value="trial">Đang dùng thử</option>
+      <option value="paid">Đã mua, còn hạn</option><option value="expiring">Sắp hết hạn (dưới 7 ngày)</option><option value="expired">Đã hết hạn</option></select>
+      <input id="pq" placeholder="SĐT hoặc email khách" style="display:none"></div>
+    <input id="ptitle" placeholder="Tiêu đề (VD: TPlay Auto 1.4.8 đã có)" maxlength="120">
+    <textarea id="pbody" placeholder="Nội dung" maxlength="1000" rows="4" style="width:100%;padding:11px;border-radius:12px;border:1px solid #2c3446;background:#0e1422;color:var(--fg);font:15px system-ui;margin:4px 0"></textarea>
+    <div class="row"><select id="paction" onchange="$('purl').style.display=this.value==='url'?'':'none'">
+      <option value="home">Bấm vào: mở app</option><option value="update">Bấm vào: mở cập nhật</option><option value="renew">Bấm vào: mở gia hạn</option><option value="url">Bấm vào: mở trang web</option></select>
+      <input id="purl" placeholder="https://..." style="display:none"></div>
+    <button class="sec" onclick="presetUpdate()">Điền sẵn: báo bản mới</button><button onclick="sendPush()">Gửi</button>
+    <p id="presult" class="mut"></p></div></section>
+</div>
+<p id="msg"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://duqjmnlctakjidmyuqgj.supabase.co";
+const SUPABASE_KEY="sb_publishable_Jf5tHiEBgG8NIP88irvNWg_Qxs6u-4s";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let cur=null;
+function showApp(){$("out").style.display="";$("login").style.display="none";$("app").style.display="";msg("");loadStats()}
+async function logout(){await sb.auth.signOut();$("out").style.display="none";$("app").style.display="none";$("login").style.display=""}
+(async()=>{const{data:{session}}=await sb.auth.getSession();if(session)showApp()})();
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let msgT;const msg=(t,e)=>{$("msg").textContent=t||"";$("msg").style.color=e?"var(--err)":"var(--ok)";clearTimeout(msgT);if(t)msgT=setTimeout(()=>$("msg").textContent="",8000)};
+const vnd=n=>(n||0).toLocaleString("vi-VN")+" đ", d=ms=>ms?new Date(ms).toLocaleString("vi-VN"):"—";
+const isLiteApp=s=>/lite/i.test(String(s||""));
+const appBadge=s=>{const raw=String(s||"").trim();const lite=isLiteApp(raw);const ver=raw.replace(/^TPlay\s*(Lite|Auto)\s*/i,"");return `<span class="app-tag ${lite?"app-lite":"app-auto"}">${lite?"TPlay Lite":"TPlay Auto"}${ver?" · "+esc(ver):""}</span>`};
+const planVi={trial:"Dùng thử",month:"1 tháng",year:"1 năm",lifetime:"Vĩnh viễn",dash_all:"Trọn bộ 9 bảng lái",dash_vip_garage:"BL Xe của VIP",dash_vip_garage_2:"BL Xe của VIP 2",dash_vip_garage_3:"BL Xe của VIP 3",dash_map_hud:"BL Bản đồ",dash_liquid:"BL CarPlay",dash_sport:"BL Cụm đồng hồ",dash_glass:"BL Siêu xe",dash_garage:"BL Xe của tôi",dash_aurora:"BL Cực quang",dash_cyber:"BL Đua đêm",dash_sky_zen:"BL Sắc trời",dash_jet_hud:"BL Chiến đấu cơ"};
+const DASH_LIST=[
+  ["vip_garage","★ Xe của VIP"],["vip_garage_2","★ Xe của VIP 2"],["vip_garage_3","★ Xe của VIP 3"],["map_hud","Bản đồ"],["liquid","CarPlay"],["garage","Xe của tôi"],
+  ["sport","Cụm đồng hồ"],["glass","Siêu xe"],["aurora","Cực quang"],
+  ["cyber","Đua đêm"],["sky_zen","Sắc trời"],["jet_hud","Chiến đấu cơ"]
+];
+async function login(){
+  const email=$("em").value.trim(), password=$("pw").value;
+  if(!email||!password){msg("Nhập email và mật khẩu",1);return}
+  const{data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error){msg(error.message||"Sai email hoặc mật khẩu",1);return}
+  if(data&&data.session) showApp();
+}
+async function signup(){
+  const email=$("em").value.trim(), password=$("pw").value;
+  if(!email||password.length<6){msg("Nhập email và mật khẩu ít nhất 6 ký tự",1);return}
+  const{data,error}=await sb.auth.signUp({email,password});
+  if(error){msg(error.message,1);return}
+  if(data&&data.session){msg("Đã tạo tài khoản và đăng nhập!");showApp()}
+  else msg("Đã đăng ký! Kiểm tra email để xác nhận (hoặc tắt Confirm email trong Supabase Auth) rồi đăng nhập.");
+}
+const mapUser=u=>({
+  uid:u.uid, identifier:u.identifier, plan:u.plan, expiresAt:u.expires_at,
+  dashboards:u.dashboards||[], dashboardsCount:(u.dashboards||[]).length,
+  freeDashStandard:u.free_dash_standard||0, freeDashAny:u.free_dash_any||0,
+  paid:u.paid||0, deviceName:u.device_name, deviceSince:u.device_since,
+  referral:u.referral||"—", referred:u.referred||0,
+  trialDenied:!!u.trial_denied, clockSkew:u.clock_skew||0, clockSkewAt:u.clock_skew_at,
+  createdAt:u.created_at
+});
+const mapOrder=o=>({
+  code:o.code, uid:o.uid, identifier:o.identifier, type:o.type, plan:o.plan,
+  amount:o.amount||0, received:o.received||0, usd:o.usd, currency:o.currency||"VND",
+  promo:o.promo, hasReferrer:!!o.has_referrer, status:o.status,
+  paidAt:o.paid_at, createdAt:o.created_at
+});
+async function call(name,data){
+  data=data||{};
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){await logout();throw new Error("Phiên đăng nhập đã hết, vui lòng đăng nhập lại")}
+  const must=res=>{if(res.error)throw new Error(res.error.message);return res.data};
+
+  if(name==="adminOrders"){
+    let q=sb.from("orders").select("*").order("created_at",{ascending:false});
+    q=data.code?q.eq("code",data.code):q.limit(200);
+    return {orders:must(await q).map(mapOrder)};
+  }
+  if(name==="adminUsers"){
+    const rows=must(await sb.from("app_users").select("*").order("created_at",{ascending:false}).limit(1000));
+    return {users:rows.map(mapUser)};
+  }
+  if(name==="adminStats"){
+    const [orders,users]=await Promise.all([
+      sb.from("orders").select("*").eq("status","paid").then(must),
+      sb.from("app_users").select("*").then(must)
+    ]);
+    const now=Date.now(), vnDay=ms=>new Date(ms+7*3600000).toISOString().slice(0,10);
+    const today=vnDay(now), monthPfx=today.slice(0,7);
+    let revenueToday=0,revenueMonth=0,revenueTotal=0,single=0,bundle=0,dashRev=0;
+    const plans={month:0,year:0,lifetime:0}, dayMap={};
+    for(let i=13;i>=0;i--) dayMap[vnDay(now-i*86400000)]=0;
+    const payersSet=new Set();
+    orders.forEach(o=>{
+      const amt=o.currency==="USD"?Math.round((o.usd||0)*25000):(o.received||o.amount||0);
+      const t=o.paid_at||o.created_at||now, day=vnDay(t);
+      revenueTotal+=amt;
+      if(day===today)revenueToday+=amt;
+      if(day.startsWith(monthPfx))revenueMonth+=amt;
+      if(day in dayMap)dayMap[day]+=amt;
+      if(o.identifier||o.uid)payersSet.add(o.uid||o.identifier);
+      if(o.type==="dashboard"){
+        if(o.plan==="dash_all")bundle++; else single++;
+        dashRev+=amt;
+      }else if(o.plan in plans) plans[o.plan]++;
+    });
+    const mapped=users.map(mapUser);
+    const trials=mapped.filter(u=>ustate(u)==="trial").length;
+    const paidActive=mapped.filter(u=>ustate(u)==="paid").length;
+    const lifetime=mapped.filter(u=>ustate(u)==="lifetime").length;
+    const payers=payersSet.size;
+    return {
+      revenueToday,revenueMonth,revenueTotal,
+      users:mapped.length,trials,paidActive,lifetime,
+      payers,conversion:mapped.length?Math.round(payers*100/mapped.length):0,
+      last14:Object.entries(dayMap).map(([day,amount])=>({day,amount})),
+      plans,dashboards:{single,bundle,revenue:dashRev}
+    };
+  }
+  if(name==="adminFind"){
+    const q=(data.q||"").trim();
+    if(!q)return {found:false};
+    const rows=must(await sb.from("app_users").select("*").ilike("identifier","%"+q+"%").limit(1));
+    if(!rows.length)return {found:false};
+    const u=mapUser(rows[0]);
+    const [orders,logs]=await Promise.all([
+      sb.from("orders").select("*").eq("identifier",u.identifier).order("created_at",{ascending:false}).limit(50).then(must),
+      sb.from("app_logs").select("*").eq("identifier",u.identifier).order("at",{ascending:false}).limit(20).then(must)
+    ]);
+    return {...u,found:true,createdAt:d(u.createdAt),orders:orders.map(mapOrder),logs};
+  }
+  if(name==="adminAction"){
+    const u=must(await sb.from("app_users").select("*").eq("uid",data.uid).single());
+    const a=data.action, v=data.value;
+    let patch={};
+    if(a==="addDays"){
+      const base=Math.max(Date.now(),u.expires_at||0);
+      patch.expires_at=base+Number(v)*86400000;
+      if(u.plan==="expired"||u.plan==="trial")patch.plan="month";
+    }else if(a==="setPlan"){
+      patch.plan=v;
+      if(v==="expired")patch.expires_at=Date.now()-1000;
+    }else if(a==="unbindDevice"){
+      patch.device_name=null;patch.device_since=null;
+    }else if(a==="resetPassword"){
+      throw new Error("Đổi mật khẩu user khác cần thao tác trong Supabase Dashboard → Authentication → Users.");
+    }else if(a==="unlockDashboard"){
+      patch.dashboards=v==="all"?DASH_LIST.map(x=>x[0]):[...new Set([...(u.dashboards||[]),v])];
+    }else if(a==="lockDashboard"){
+      patch.dashboards=v==="all"?[]:(u.dashboards||[]).filter(x=>x!==v);
+    }else if(a==="grantFreeDash"){
+      if(v==="standard")patch.free_dash_standard=(u.free_dash_standard||0)+1;
+      else patch.free_dash_any=(u.free_dash_any||0)+1;
+    }
+    must(await sb.from("app_users").update(patch).eq("uid",data.uid));
+    return {ok:true};
+  }
+  if(name==="adminPlanPromos"){
+    if(data.op==="get"){
+      const row=must(await sb.from("app_config").select("value").eq("key","plan_promos").maybeSingle());
+      return {config:(row&&row.value)||{enabled:false}};
+    }
+    if(data.op==="save"){
+      const val={enabled:!!data.enabled,expiresAt:data.expiresAt||null,month:data.month,year:data.year,lifetime:data.lifetime};
+      must(await sb.from("app_config").upsert({key:"plan_promos",value:val,updated_at:Date.now()}));
+      return {config:val};
+    }
+    if(data.op==="disable"){
+      const row=must(await sb.from("app_config").select("value").eq("key","plan_promos").maybeSingle());
+      const val={...((row&&row.value)||{}),enabled:false};
+      must(await sb.from("app_config").upsert({key:"plan_promos",value:val,updated_at:Date.now()}));
+      return {ok:true};
+    }
+  }
+  if(name==="adminPromos"){
+    if(data.action==="save"){
+      const code=(data.code||"").trim().toUpperCase();
+      if(!code)throw new Error("Nhập mã khuyến mãi");
+      must(await sb.from("promos").upsert({
+        code,percent:Number(data.percent)||0,bonus_days:Number(data.bonusDays)||0,
+        max_uses:Number(data.maxUses)||0,expires_at:data.expiresAt||null,
+        plans:data.plans||[],active:true
+      }));
+    }else if(data.action==="disable"){
+      must(await sb.from("promos").update({active:false}).eq("code",data.code));
+    }
+    const rows=must(await sb.from("promos").select("*").order("created_at",{ascending:false}));
+    return {promos:rows.map(p=>({code:p.code,percent:p.percent,bonusDays:p.bonus_days,used:p.used,maxUses:p.max_uses,expiresAt:p.expires_at,plans:p.plans||[],active:p.active}))};
+  }
+  if(name==="adminLogs"){
+    let q=sb.from("app_logs").select("*").order("at",{ascending:false}).limit(100);
+    const s=(data.q||"").trim();
+    if(s)q=q.or(`ref.ilike.%${s}%,identifier.ilike.%${s}%`);
+    return {logs:must(await q)};
+  }
+  if(name==="adminPush"){
+    must(await sb.from("push_notifications").insert({
+      target:data.target,query:data.q||null,title:data.title,body:data.body,action:data.action||"home",url:data.url||null
+    }));
+    return {sent:-1,accounts:0};
+  }
+  if(name==="adminPopup"){
+    if(data.op==="get"){
+      const row=must(await sb.from("app_config").select("value").eq("key","popup").maybeSingle());
+      return {popup:(row&&row.value)||{enabled:false}};
+    }
+    if(data.op==="save"){
+      const val={enabled:true,resetSeen:!!data.resetSeen,title:data.title,body:data.body,imageUrl:data.imageUrl,buttonText:data.buttonText,action:data.action,url:data.url,target:data.target,updatedAt:Date.now()};
+      must(await sb.from("app_config").upsert({key:"popup",value:val,updated_at:Date.now()}));
+      return {popup:val};
+    }
+    if(data.op==="disable"){
+      const row=must(await sb.from("app_config").select("value").eq("key","popup").maybeSingle());
+      const val={...((row&&row.value)||{}),enabled:false,updatedAt:Date.now()};
+      must(await sb.from("app_config").upsert({key:"popup",value:val,updated_at:Date.now()}));
+      return {ok:true};
+    }
+  }
+  if(name==="adminCrashes"){
+    const rows=must(await sb.from("app_crashes").select("*").order("crashed_at",{ascending:false}).limit(100));
+    return {crashes:rows.map(c=>({...c,crashedAt:c.crashed_at}))};
+  }
+  if(name==="adminDriveStats"){
+    const [days,bad]=await Promise.all([
+      sb.from("drive_stats").select("*").order("day",{ascending:false}).limit(14).then(must),
+      sb.from("drive_bad_reports").select("*").order("at",{ascending:false}).limit(30).then(must)
+    ]);
+    return {days,bad:bad.map(b=>({...b,durS:b.dur_s}))};
+  }
+  throw new Error("Unknown action: "+name);
+}
+let ulist=null, uf="all", olist=null, ofilt="paid";
+const oStatusVi={paid:["Đã TT","var(--ok)"],underpaid:["Thiếu tiền","var(--err)"],pending:["Chờ CK","var(--mut)"]};
+async function loadOrders(code){
+  $("olist").textContent="Đang tải…";
+  try{
+    const r=await call("adminOrders", code?{code}:{});
+    olist=r.orders||[];
+    if(code){
+      ofilt="all";
+      document.querySelectorAll("#of button").forEach(x=>x.classList.toggle("on",x.dataset.f==="all"));
+    }
+    renderOrders();
+  }catch(e){$("olist").textContent=e.message}
+}
+function searchOrderCode(){
+  const raw=$("oq").value.trim().toUpperCase().replace(/^TPLAY\s*/i,"");
+  if(/^[A-Z0-9]{6}$/.test(raw)) loadOrders(raw);
+  else if(!raw) loadOrders();
+  else renderOrders();
+}
+function renderOrders(){
+  if(!olist)return;
+  const q=$("oq").value.trim().toLowerCase().replace(/^tplay\s+/,"");
+  const rows=olist.filter(o=>{
+    if(ofilt==="paid"&&o.status!=="paid")return false;
+    if(ofilt==="plan"&&(o.status!=="paid"||o.type!=="plan"))return false;
+    if(ofilt==="dashboard"&&(o.status!=="paid"||o.type!=="dashboard"))return false;
+    if(ofilt==="pending"&&o.status==="paid")return false;
+    if(!q)return true;
+    const hay=(o.code+" "+o.identifier+" "+(planVi[o.plan]||o.plan)+" "+(o.promo||"")).toLowerCase();
+    return hay.includes(q);
+  });
+  const paidRows=olist.filter(o=>o.status==="paid");
+  const planCnt=paidRows.filter(o=>o.type==="plan").length;
+  const dashCnt=paidRows.filter(o=>o.type==="dashboard").length;
+  $("olist").innerHTML=`<p class="mut">${rows.length} đơn đang hiện · trong ${olist.length} đơn mới nhất: <b>${paidRows.length}</b> đã thanh toán (gia hạn/gói ${planCnt} · bảng lái ${dashCnt})</p>
+  <div style="overflow-x:auto"><table><tr><th>Thời gian</th><th>Mã đơn</th><th>Khách</th><th>Loại</th><th>Chi tiết</th><th>Số tiền</th><th>KM / GT</th><th>Trạng thái</th></tr>
+  ${rows.length?rows.map(o=>{
+    const [st,sc]=oStatusVi[o.status]||[o.status,"var(--mut)"];
+    const isDash=o.type==="dashboard";
+    const typeTag=isDash?'<span class="app-tag app-lite">Bảng lái</span>':'<span class="app-tag app-auto">Gia hạn</span>';
+    const amt=o.currency==="USD"?`US$${o.usd} <span class="mut">PayPal</span>`:vnd(o.received||o.amount);
+    const extra=o.status==="underpaid"&&o.received?`<br><span class="mut">cần ${vnd(o.amount)}</span>`:"";
+    const promoTxt=o.promo?`${esc(o.promo)}${o.hasReferrer?' <span class="mut">(GT)</span>':""}`:'<span class="mut">—</span>';
+    return `<tr>
+      <td style="white-space:nowrap">${d(o.paidAt||o.createdAt)}</td>
+      <td><code>${esc(o.code)}</code></td>
+      <td>${o.identifier?`<a href="javascript:void(0)" style="color:var(--pri);font-weight:600;text-decoration:none" onclick="openUser('${esc(o.identifier)}')">${esc(o.identifier)}</a>`:'<span class="mut">—</span>'}</td>
+      <td>${typeTag}</td>
+      <td>${esc(planVi[o.plan]||o.plan)}</td>
+      <td style="white-space:nowrap"><b>${amt}</b>${extra}</td>
+      <td>${promoTxt}</td>
+      <td style="color:${sc};white-space:nowrap">${st}</td>
+    </tr>`;
+  }).join(""):'<tr><td colspan="8" class="mut">Không có đơn hàng nào khớp bộ lọc.</td></tr>'}</table></div>`;
+}
+function ustate(u){
+  const now=Date.now();
+  if(u.plan==="lifetime")return"lifetime";
+  if(!(u.expiresAt>now))return"expired";
+  return u.plan==="trial"?"trial":"paid";
+}
+const ustateVi={lifetime:["Vĩnh viễn","var(--ok)"],paid:["Còn hạn","var(--ok)"],trial:["Dùng thử","var(--amb)"],expired:["Hết hạn","var(--err)"]};
+async function loadUsers(){
+  $("ulist").textContent="Đang tải…";
+  try{ulist=(await call("adminUsers")).users;renderUsers()}catch(e){$("ulist").textContent=e.message}
+}
+function renderUsers(){
+  if(!ulist)return;
+  const q=$("uq").value.trim().toLowerCase();
+  const rows=ulist.filter(u=>(uf==="all"||ustate(u)===uf)&&(!q||(u.identifier+" "+u.deviceName).toLowerCase().includes(q)));
+  const count=s=>ulist.filter(u=>ustate(u)===s).length;
+  $("ulist").innerHTML=`<p class="mut">${rows.length} / ${ulist.length} tài khoản · dùng thử ${count("trial")} · còn hạn ${count("paid")} · vĩnh viễn ${count("lifetime")} · hết hạn ${count("expired")}${ulist.length>=1000?" · chỉ hiện 1000 tài khoản mới nhất":""}</p>
+  <div style="overflow-x:auto"><table><tr><th>Khách</th><th>Gói</th><th>Trạng thái</th><th>Hết hạn</th><th>Bảng lái</th><th>Đã trả</th><th>Máy</th><th>Đăng ký</th></tr>
+  ${rows.map(u=>{const[s,c]=ustateVi[ustate(u)];const dc=u.dashboardsCount||0;return`<tr style="cursor:pointer" data-id="${esc(u.identifier)}" onclick="openUser(this.dataset.id)">
+   <td><b style="color:var(--pri)">${esc(u.identifier)||"—"}</b>${u.trialDenied?' <span class="mut" title="Máy này đã dùng thử ở tài khoản khác">(máy cũ)</span>':""}${u.clockSkew?' <span style="color:var(--err)" title="Đồng hồ điện thoại lệch xa giờ thật">⏱ chỉnh giờ</span>':""}</td>
+   <td>${planVi[u.plan]||u.plan||"—"}</td><td style="color:${c}">${s}</td>
+   <td>${u.plan==="lifetime"?"—":(u.expiresAt?new Date(u.expiresAt).toLocaleDateString("vi-VN"):"—")}</td>
+   <td>${dc?`<b style="color:var(--ok)">${dc}/${DASH_LIST.length}</b>`:'<span class="mut">0</span>'}</td>
+   <td>${u.paid?vnd(u.paid):'<span class="mut">0</span>'}</td><td>${esc(u.deviceName)||"—"}</td>
+   <td>${u.createdAt?new Date(u.createdAt).toLocaleDateString("vi-VN"):"—"}</td></tr>`}).join("")}</table></div>`;
+}
+document.querySelectorAll("#of button").forEach(b=>b.onclick=()=>{
+  ofilt=b.dataset.f;document.querySelectorAll("#of button").forEach(x=>x.classList.toggle("on",x===b));renderOrders();
+});
+document.querySelectorAll("#uf button").forEach(b=>b.onclick=()=>{
+  uf=b.dataset.f;document.querySelectorAll("#uf button").forEach(x=>x.classList.toggle("on",x===b));renderUsers();
+});
+document.querySelectorAll("#lf button").forEach(b=>b.onclick=()=>{
+  lf=b.dataset.a;document.querySelectorAll("#lf button").forEach(x=>x.classList.toggle("on",x===b));renderLogs();
+});
+document.querySelectorAll("#cf button").forEach(b=>b.onclick=()=>{
+  cf=b.dataset.a;document.querySelectorAll("#cf button").forEach(x=>x.classList.toggle("on",x===b));renderCrashes();
+});
+document.querySelectorAll(".tabs:not(#uf):not(#of):not(#lf):not(#cf) button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs:not(#uf):not(#of):not(#lf):not(#cf) button").forEach(x=>x.classList.toggle("on",x===b));
+  ["stats","orders","users","logs","promos","crashes","drives","push"].forEach(t=>$("t-"+t).style.display=t===b.dataset.t?"":"none");
+  if(b.dataset.t==="stats")loadStats(); if(b.dataset.t==="orders")loadOrders(); if(b.dataset.t==="users"&&!ulist)loadUsers(); if(b.dataset.t==="promos")loadPromos(); if(b.dataset.t==="logs")loadLogs(); if(b.dataset.t==="crashes")loadCrashes(); if(b.dataset.t==="drives")loadDrives(); if(b.dataset.t==="push")loadPopup();
+});
+async function loadStats(){
+  try{const s=await call("adminStats");const max=Math.max(1,...s.last14.map(x=>x.amount));
+  $("stats").innerHTML=`<h2>Tổng quan</h2><div class="kpis">
+   <div class="kpi"><span class="mut">Doanh thu hôm nay</span><b>${vnd(s.revenueToday)}</b></div>
+   <div class="kpi"><span class="mut">Doanh thu tháng này</span><b>${vnd(s.revenueMonth)}</b></div>
+   <div class="kpi"><span class="mut">Tổng doanh thu</span><b>${vnd(s.revenueTotal)}</b></div>
+   <div class="kpi"><span class="mut">Tài khoản</span><b>${s.users}</b></div>
+   <div class="kpi"><span class="mut">Đang dùng thử</span><b>${s.trials}</b></div>
+   <div class="kpi"><span class="mut">Gói tháng/năm còn hạn</span><b>${s.paidActive}</b></div>
+   <div class="kpi"><span class="mut">Vĩnh viễn</span><b>${s.lifetime}</b></div>
+   <div class="kpi"><span class="mut">Tỷ lệ mua</span><b>${s.conversion}%</b><span class="mut">${s.payers} người đã trả tiền</span></div></div>
+   <h3>Doanh thu 14 ngày</h3><div class="bars">${s.last14.map(x=>`<div title="${x.day}: ${vnd(x.amount)}" style="height:${Math.round(x.amount*100/max)}%"></div>`).join("")}</div>
+   <p class="mut">Gói đã bán: 1 tháng ${s.plans.month} · 1 năm ${s.plans.year} · vĩnh viễn ${s.plans.lifetime}</p>
+   <p class="mut">Bảng lái đã bán: lẻ ${(s.dashboards&&s.dashboards.single)||0} · trọn bộ ${(s.dashboards&&s.dashboards.bundle)||0} · doanh thu bảng lái <b style="color:var(--ok)">${vnd((s.dashboards&&s.dashboards.revenue)||0)}</b></p>`}catch(e){$("stats").textContent=e.message}
+}
+async function find(){
+  msg("");try{const r=await call("adminFind",{q:$("q").value});
+    if(!r.found){$("res").style.display="";$("res").innerHTML="<p>Không tìm thấy tài khoản.</p>";return}
+    cur=r;show(r)}catch(e){msg(e.message,1)}
+}
+function show(r){
+  const exp=r.plan==="lifetime"?"Vĩnh viễn":d(r.expiresAt);
+  $("res").style.display="";
+  $("res").innerHTML=`<h2>${esc(r.identifier)}</h2>
+  <p>Gói: <b>${planVi[r.plan]||r.plan||"—"}</b> · Hết hạn: <b>${exp}</b><br><span class="mut">Tạo lúc ${esc(r.createdAt)} · Máy: ${esc(r.deviceName)||"—"} (từ ${d(r.deviceSince)}) · Mã giới thiệu ${esc(r.referral)} (${r.referred} lượt)</span>${r.clockSkew?`<br><span style="color:var(--err)">⏱ Điện thoại từng để giờ lệch ${Math.round(Math.abs(r.clockSkew)/86400000)} ngày ${r.clockSkew<0?"về trước":"về sau"} so với giờ thật (${d(r.clockSkewAt)}). Thường là chỉnh giờ để kéo dài dùng thử; app vẫn khoá đúng hạn theo giờ máy chủ.</span>`:""}</p>
+  <div class="row"><button onclick="act('addDays',7)">+7 ngày</button><button onclick="act('addDays',30)">+30 ngày</button><button onclick="act('addDays',365)">+1 năm</button>
+  <button onclick="act('setPlan','lifetime')">Đặt vĩnh viễn</button><button class="sec" onclick="act('unbindDevice')">Gỡ thiết bị</button>
+  <button class="dan" onclick="act('setPlan','expired')">Cho hết hạn</button></div>
+  <div class="row" style="margin-top:8px"><input id="np" placeholder="Mật khẩu mới (≥ 6 ký tự)" style="flex:3"><button style="flex:0;white-space:nowrap" onclick="act('resetPassword',$('np').value)">Đặt lại mật khẩu</button></div>
+  <h3>Bảng lái cao cấp (${(r.dashboards||[]).length}/${DASH_LIST.length}) <span class="mut" style="font-weight:400">(Tối giản luôn miễn phí · bấm từng ô để mở/khóa)</span></h3>
+  <div class="row" style="margin-bottom:6px">
+    ${DASH_LIST.map(([id,name])=>{const on=(r.dashboards||[]).includes(id);return `<button style="flex:0 1 auto;background:${on?"var(--ok)":"#26324a"};color:#fff" onclick="act('${on?"lockDashboard":"unlockDashboard"}','${id}')">${on?"✓ ":"🔒 "}${name}</button>`}).join("")}
+  </div>
+  <div class="row">
+    <button style="flex:0 1 auto" onclick="act('unlockDashboard','all')">Mở khóa tất cả bảng lái</button>
+    <button class="dan" style="flex:0 1 auto" onclick="act('lockDashboard','all')">Khóa hết bảng lái</button>
+  </div>
+  <p class="mut" style="margin-top:8px">Lượt nhận bảng lái miễn phí: <b>${r.freeDashStandard||0}</b> bảng thường · <b>${r.freeDashAny||0}</b> bảng bất kỳ (kể cả VIP)</p>
+  <div class="row">
+    <button class="sec" style="flex:0 1 auto" onclick="act('grantFreeDash','standard')">+1 lượt chọn bảng thường</button>
+    <button class="sec" style="flex:0 1 auto" onclick="act('grantFreeDash','any')">+1 lượt chọn bảng bất kỳ (VIP)</button>
+  </div>
+  <h3>Đơn hàng</h3><table><tr><th>Mã</th><th>Gói</th><th>Số tiền</th><th>KM</th><th>Trạng thái</th><th>Ngày</th></tr>
+  ${(r.orders||[]).map(o=>`<tr><td>${o.code}</td><td>${planVi[o.plan]||o.plan}</td><td>${o.currency==="USD"?`US$${o.usd} <span class="mut">PayPal</span>`:vnd(o.amount)}</td><td>${esc(o.promo||"")}</td><td>${o.status}</td><td>${d(o.createdAt)}</td></tr>`).join("")}</table>
+  <h3>Nhật ký khách gửi</h3>${(r.logs||[]).length?r.logs.map(l=>`<p><b>${l.id}</b> · ${d(l.at)} · ${appBadge(l.app)} · ${esc(l.device)}<br>${esc(l.note)}</p><pre>${esc(l.text)}</pre>`).join(""):'<p class="mut">Chưa có.</p>'}`;
+}
+async function act(action,value){
+  if(action==="setPlan"&&value==="expired"&&!confirm("Cho tài khoản này hết hạn ngay?"))return;
+  try{await call("adminAction",{uid:cur.uid,action,value});$("q").value=cur.identifier;await find();if(ulist)loadUsers();msg(action==="setPlan"&&value==="expired"?"Đã cho hết hạn. App của khách sẽ khoá trong vòng 10 phút.":"Đã cập nhật")}catch(e){msg(e.message,1)}
+}
+function renderPromos(list){
+  $("promos").innerHTML=`<h2>Mã đang có</h2><table><tr><th>Mã</th><th>Giảm</th><th>Tặng</th><th>Đã dùng</th><th>Hết hạn</th><th>Gói</th><th></th></tr>
+  ${list.map(p=>`<tr><td><b>${esc(p.code)}</b>${p.active===false?' <span class="mut">(tắt)</span>':''}</td><td>${p.percent||0}%</td><td>${p.bonusDays||0} ngày</td><td>${p.used||0}${p.maxUses?"/"+p.maxUses:""}</td>
+  <td>${p.expiresAt?new Date(p.expiresAt).toLocaleDateString("vi-VN"):"—"}</td><td>${(p.plans||[]).map(x=>planVi[x]).join(", ")||"Tất cả"}</td>
+  <td>${p.active===false?"":`<button class="dan" onclick="disablePromo('${esc(p.code)}')">Tắt</button>`}</td></tr>`).join("")}</table>`;
+}
+const PLAN_PROMO_KEYS=[["year","Gói 1 năm (100K)"],["lifetime","Gói Vĩnh viễn (300K)"],["month","Gói 1 tháng (50K)"]];
+function renderPlanPromos(cfg){
+  cfg=cfg||{};
+  $("pp_en").checked=!!cfg.enabled;
+  $("pp_exp").value=cfg.expiresAt?new Date(cfg.expiresAt).toISOString().slice(0,10):"";
+  $("pp_status").textContent=cfg.enabled?"🟢 Đang bật":"⚪ Đang tắt";
+  $("pp_plans").innerHTML=PLAN_PROMO_KEYS.map(([k,title])=>{
+    const r=cfg[k]||{mode:"none",scope:"standard",dashboards:[],label:""};
+    const sel=r.mode==="user_pick"?(r.scope==="any"?"pick_any":"pick_std"):r.mode==="fixed"?"fixed":"none";
+    const checks=DASH_LIST.map(([id,name])=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;font-size:13px"><input type="checkbox" class="pp_d_${k}" value="${id}" ${(r.dashboards||[]).includes(id)?"checked":""} style="width:auto"> ${name}</label>`).join("");
+    return `<div style="border:1px solid #26324a;border-radius:12px;padding:10px 12px">
+      <div class="row" style="align-items:center;margin-bottom:6px">
+        <b style="flex:0 0 175px">${title}</b>
+        <select id="pp_m_${k}" onchange="togglePlanPromoMode('${k}')">
+          <option value="none" ${sel==="none"?"selected":""}>Không tặng</option>
+          <option value="pick_std" ${sel==="pick_std"?"selected":""}>Khách tự chọn 1 bảng thường (20K)</option>
+          <option value="pick_any" ${sel==="pick_any"?"selected":""}>Khách tự chọn 1 bảng bất kỳ (kể cả VIP)</option>
+          <option value="fixed" ${sel==="fixed"?"selected":""}>Admin chọn sẵn bảng lái</option>
+        </select>
+      </div>
+      <div id="pp_box_${k}" style="display:${sel==="fixed"?"block":"none"};margin:6px 0;padding:8px;background:#101624;border-radius:8px">${checks}</div>
+      <input id="pp_l_${k}" value="${esc(r.label||"")}" placeholder="Nhãn hiển thị trên app (để trống sẽ tự tạo)" maxlength="80" style="display:${sel==="none"?"none":""}">
+    </div>`;
+  }).join("");
+}
+function togglePlanPromoMode(k){
+  const v=$("pp_m_"+k).value;
+  $("pp_box_"+k).style.display=v==="fixed"?"block":"none";
+  $("pp_l_"+k).style.display=v==="none"?"none":"";
+}
+function readPlanRule(k){
+  const v=$("pp_m_"+k).value;
+  const label=$("pp_l_"+k).value.trim();
+  if(v==="pick_std")return {mode:"user_pick",scope:"standard",dashboards:[],label};
+  if(v==="pick_any")return {mode:"user_pick",scope:"any",dashboards:[],label};
+  if(v==="fixed")return {mode:"fixed",scope:"any",dashboards:[...document.querySelectorAll(".pp_d_"+k+":checked")].map(x=>x.value),label};
+  return {mode:"none",scope:"standard",dashboards:[],label:""};
+}
+async function loadPlanPromos(){
+  try{const r=await call("adminPlanPromos",{op:"get"});renderPlanPromos(r.config)}catch(e){$("pp_status").textContent=e.message}
+}
+async function savePlanPromos(){
+  const exp=$("pp_exp").value?new Date($("pp_exp").value+"T23:59:59").getTime():null;
+  try{
+    const r=await call("adminPlanPromos",{op:"save",enabled:$("pp_en").checked,expiresAt:exp,
+      month:readPlanRule("month"),year:readPlanRule("year"),lifetime:readPlanRule("lifetime")});
+    renderPlanPromos(r.config);msg("Đã lưu khuyến mãi tặng bảng lái");
+  }catch(e){msg(e.message,1)}
+}
+async function disablePlanPromos(){
+  try{await call("adminPlanPromos",{op:"disable"});await loadPlanPromos();msg("Đã tắt khuyến mãi gói")}catch(e){msg(e.message,1)}
+}
+async function loadPromos(){loadPlanPromos();try{renderPromos((await call("adminPromos",{})).promos)}catch(e){$("promos").textContent=e.message}}
+async function savePromo(){
+  const exp=$("pe").value?new Date($("pe").value+"T23:59:59").getTime():null;
+  try{renderPromos((await call("adminPromos",{action:"save",code:$("pc").value,percent:$("pp").value,bonusDays:$("pd").value,maxUses:$("pm").value,expiresAt:exp,
+    plans:[...document.querySelectorAll(".pl:checked")].map(x=>x.value)})).promos);msg("Đã lưu mã")}catch(e){msg(e.message,1)}
+}
+async function disablePromo(code){try{renderPromos((await call("adminPromos",{action:"disable",code})).promos)}catch(e){msg(e.message,1)}}
+let llist=null, lf="all", clist=null, cf="all";
+const matchAppFilter=(app,f)=>f==="all"||(f==="lite"?isLiteApp(app):!isLiteApp(app));
+function renderLogs(){
+  if(!llist)return;
+  const rows=llist.filter(x=>matchAppFilter(x.app,lf));
+  $("logs").innerHTML=rows.length?rows.map(x=>`<div style="margin-bottom:14px"><p><b>${esc(x.ref)}</b> · ${d(x.at)} · ${appBadge(x.app)} · <a href="#" data-id="${esc(x.identifier)}" onclick="openUser(this.dataset.id);return false" style="color:var(--pri)">${esc(x.identifier)}</a> · ${esc(x.device)}</p>
+  ${x.note?`<p>“${esc(x.note)}”</p>`:""}<details><summary class="mut" style="cursor:pointer">Xem nội dung nhật ký</summary><pre>${esc(x.text)}</pre></details></div>`).join(""):'<p class="mut">Không có nhật ký nào.</p>';
+}
+async function loadLogs(){
+  try{llist=(await call("adminLogs",{q:$("lq").value})).logs;renderLogs()}
+  catch(e){$("logs").textContent=e.message}
+}
+async function presetUpdate(){
+  try{const u=await fetch("/update.json",{cache:"no-store"}).then(r=>r.json());
+    $("ptarget").value="all";$("pq").style.display="none";$("paction").value="update";$("purl").style.display="none";
+    $("ptitle").value="TPlay Auto "+u.version+" đã có";
+    $("pbody").value=(u.notes||[]).slice(0,3).join(". ")+". Bấm để cập nhật.";}catch(e){msg("Không đọc được update.json",1)}
+}
+async function sendPush(){
+  const target=$("ptarget").value, names={all:"TẤT CẢ người cài app",user:"khách "+$("pq").value,trial:"khách đang dùng thử",paid:"khách đã mua",expiring:"khách sắp hết hạn",expired:"khách đã hết hạn"};
+  if(!$("ptitle").value.trim()||!$("pbody").value.trim()){msg("Nhập tiêu đề và nội dung",1);return}
+  if(!confirm("Gửi thông báo này đến "+names[target]+"?"))return;
+  $("presult").textContent="Đang gửi…";
+  try{const r=await call("adminPush",{target,q:$("pq").value,title:$("ptitle").value,body:$("pbody").value,action:$("paction").value,url:$("purl").value});
+    $("presult").textContent=r.sent<0?"Đã gửi đến tất cả máy đã cài.":"Đã gửi: "+r.sent+" máy nhận / "+r.accounts+" tài khoản.";msg("Đã gửi thông báo")}
+  catch(e){$("presult").textContent="";msg(e.message==="no such account"?"Không tìm thấy khách":e.message,1)}
+}
+let popImageData="";
+function previewPopupImg(src){
+  popImageData=src||"";
+  if(popImageData){$("pop_preview").src=popImageData;$("pop_preview_wrap").style.display="";}
+  else{$("pop_preview").removeAttribute("src");$("pop_preview_wrap").style.display="none";}
+}
+function clearPopupImg(){$("pop_img_url").value="";$("pop_file").value="";previewPopupImg("");}
+function pickPopupImage(inp){
+  const f=inp.files&&inp.files[0]; if(!f)return;
+  const img=new Image(), r=new FileReader();
+  r.onload=()=>{img.onload=()=>{
+    const maxW=960, sc=Math.min(1,maxW/img.width);
+    const cv=document.createElement("canvas"); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    let q=0.84, data=cv.toDataURL("image/jpeg",q);
+    while(data.length>420000&&q>0.45){q-=0.1;data=cv.toDataURL("image/jpeg",q);}
+    $("pop_img_url").value="";
+    previewPopupImg(data);
+    msg("Đã nén ảnh ("+Math.round(data.length*0.75/1024)+" KB)");
+  }; img.src=r.result;};
+  r.readAsDataURL(f);
+}
+async function loadPopup(){
+  try{
+    const p=(await call("adminPopup",{op:"get"})).popup||{};
+    $("pop_status").innerHTML=p.enabled?`<b style="color:var(--ok)">● Đang bật</b> · ${d(p.updatedAt)}`:`<span class="mut">○ Đang tắt</span>`;
+    $("pop_title").value=p.title||""; $("pop_body").value=p.body||"";
+    $("pop_btn").value=p.buttonText||""; $("pop_target").value=p.target||"all";
+    $("pop_action").value=p.action||"close"; $("pop_url").value=p.url||"";
+    $("pop_url").style.display=$("pop_action").value==="url"?"":"none";
+    const img=p.imageUrl||"";
+    $("pop_img_url").value=img.startsWith("http")?img:"";
+    previewPopupImg(img);
+  }catch(e){$("pop_status").textContent=e.message}
+}
+async function savePopup(resetSeen){
+  const imgUrl=$("pop_img_url").value.trim()||popImageData||"";
+  try{
+    await call("adminPopup",{
+      op:"save", enabled:true, resetSeen,
+      title:$("pop_title").value, body:$("pop_body").value,
+      imageUrl:imgUrl, buttonText:$("pop_btn").value,
+      action:$("pop_action").value, url:$("pop_url").value,
+      target:$("pop_target").value
+    });
+    msg(resetSeen?"Đã bật Popup — mọi người mở app sẽ thấy!":"Đã lưu Popup");
+    loadPopup();
+  }catch(e){msg(e.message,1)}
+}
+async function disablePopup(){
+  try{await call("adminPopup",{op:"disable"});msg("Đã tắt Popup");loadPopup();}
+  catch(e){msg(e.message,1)}
+}
+function openUser(id){$("q").value=id;document.querySelector("[data-t=users]").click();find();window.scrollTo(0,0)}
+function renderCrashes(){
+  if(!clist)return;
+  const rows=clist.filter(x=>matchAppFilter(x.app,cf));
+  $("crashes").innerHTML=`<h2>Lỗi văng app gần đây</h2>${rows.length?rows.map(x=>`<p>${appBadge(x.app)} · ${esc(x.device)} · Android ${esc(x.android)} · ${d(x.crashedAt||x.at)}</p><pre>${esc(x.trace)}</pre>`).join(""):'<p class="mut">Chưa có lỗi nào.</p>'}`;
+}
+async function loadCrashes(){
+  try{clist=(await call("adminCrashes")).crashes;renderCrashes()}
+  catch(e){$("crashes").textContent=e.message}
+}
+const probVi={sound_on_phone:"Tiếng ra loa điện thoại (không tự hồi phục)",no_sound_method:"Không có cách đưa tiếng lên xe",cert_refused:"Xe từ chối chứng chỉ",bridge_lost:"Cầu nối bị đứt",bridge_back:"Cầu nối tự bật lại được",apps_lost:"App trên màn xe bị đứng",apps_back:"App trên màn xe tự mở lại được"};
+async function loadDrives(){
+  try{const r=await call("adminDriveStats");const days=r.days||[];
+  const sum=(k)=>days.reduce((a,x)=>a+(x[k]||0),0), drives=sum("drives"), bad=sum("bad");
+  const merge=(k)=>{const m={};days.forEach(x=>Object.entries(x[k]||{}).forEach(([n,v])=>{if(typeof v==="object"){m[n]=m[n]||{drives:0,bad:0};m[n].drives+=v.drives||0;m[n].bad+=v.bad||0}else m[n]=(m[n]||0)+v}));return m};
+  const pct=(a,b)=>b?Math.round(a*100/b)+"%":"—";
+  const table=(m,title)=>{const rows=Object.entries(m).sort((a,b)=>b[1].bad-a[1].bad||b[1].drives-a[1].drives).slice(0,15);
+    return `<h2>${title}</h2>${rows.length?`<table><tr><th>Tên</th><th>Chuyến</th><th>Lỗi</th><th>Tỉ lệ lỗi</th></tr>${rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.drives}</td><td>${v.bad}</td><td style="color:${v.bad?"var(--err)":"var(--ok)"}">${pct(v.bad,v.drives)}</td></tr>`).join("")}</table>`:'<p class="mut">Chưa có dữ liệu.</p>'}`};
+  const probs=merge("problems"), audio=merge("audio");
+  $("drives").innerHTML=`<h2>14 ngày qua</h2><div class="kpis">
+   <div class="kpi"><span class="mut">Số chuyến đi</span><b>${drives}</b></div>
+   <div class="kpi"><span class="mut">Chuyến có lỗi</span><b style="color:${bad?"var(--err)":"var(--ok)"}">${bad} (${pct(bad,drives)})</b></div></div>
+   <h2>Các sự cố</h2>${Object.keys(probs).length?Object.entries(probs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p>${esc(probVi[k]||k)}: <b>${v}</b> lần</p>`).join(""):'<p class="mut">Không có sự cố nào.</p>'}
+   <h2>Âm thanh lên xe bằng</h2>${Object.entries(audio).map(([k,v])=>`<p>${esc(k)}: <b>${v}</b> chuyến</p>`).join("")||'<p class="mut">—</p>'}
+   ${table(merge("phones"),"Theo dòng điện thoại")}${table(merge("cars"),"Theo xe / đầu đĩa")}
+   <h2>Chuyến có sự cố gần đây</h2>${(r.bad||[]).length?r.bad.map(x=>`<p><b>${esc(x.phone)}</b> · ${esc(x.car)} · ${d(x.at)} · ${Math.round(x.durS/60)} phút · TPlay ${esc(x.app)}<br><span class="mut">${(x.problems||[]).map(p=>esc(probVi[p]||p)).join(", ")||"—"} · âm thanh: ${esc(x.audio||"—")}${x.err?`<br>Lỗi cầu nối: <code>${esc(x.err)}</code>`:""}</span></p>`).join(""):'<p class="mut">Chưa có.</p>'}
+   <p class="mut">Báo cáo do app gửi sau mỗi chuyến (từ bản 1.5.3), không có vị trí hay thông tin cá nhân, tự xoá sau 30 ngày.</p>`}
+  catch(e){$("drives").textContent=e.message}
+}
+</script></body></html>

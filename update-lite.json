@@ -1,0 +1,14 @@
+{
+  "version": "1.9.2",
+  "versionCode": 10902,
+  "date": "18/12/2026",
+  "notes": [
+    "Bỏ chế độ ngân hàng tự động & ẩn Tùy chọn nhà phát triển (nguyên nhân làm tắt cầu nối ADB gây kẹt 'Đang khởi động…' trên nhiều máy Android 13–16), chỉ giữ nút Bật/Tắt thủ công + nút kéo xuống & widget màn hình chính.",
+    "Tự động ngắt và nối lại cầu nối ADB ngay khi socket cũ bị đứt, giúp mở app chia màn hình ổn định hơn.",
+    "Tự cập nhật trạng thái gói tài khoản ngay khi mở lại app (không cần chờ 10 phút hay đăng xuất).",
+    "Ưu tiên độ phân giải gốc không viền cắt trên các đầu xe như Subaru Harman giúp hình nhẹ hơn và cảm ứng chính xác hơn."
+  ],
+  "apk": "https://github.com/vinhau/vauplay/releases",
+  "sha256": "c6be44d32fe1a92c904e44286eb4bf2f63db23add10c2e037263ae59b4b4a98a",
+  "size": 34232104
+}

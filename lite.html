@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPlay Lite – Nhẹ mượt, không cần bật Chế độ nhà phát triển cho Android Auto</title>
+<meta name="description" content="TPlay Lite cho Android Auto: tắt hoàn toàn Chế độ nhà phát triển để dùng Ngân hàng &amp; VNeID thoải mái, xem YouTube chặn quảng cáo, VTV Go, Dashboard thời tiết GPS. Dùng chung tài khoản TPlay Auto.">
+<meta property="og:title" content="TPlay Lite – Phiên bản nhẹ mượt &amp; an toàn Ngân hàng cho Android Auto">
+<meta property="og:description" content="Không cần bật Chế độ nhà phát triển. Xem YouTube chặn quảng cáo, VTV Go, hỗ trợ Android 8.0+ và dùng chung tài khoản TPlay Auto.">
+<meta property="og:image" content="https://tplay.io.vn/img/lite-car-1.webp">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg: #fbfbfd;
+    --surface: #f5f5f7;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --line: rgba(0, 0, 0, .08);
+    --blue: #0071e3;
+    --blue-hover: #0077ed;
+    --green: #16a34a;
+    --radius: 26px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  html[lang="en"] .vi-only { display: none !important; }
+
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(251, 251, 253, .85);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 0 20px; height: 54px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 18px; letter-spacing: -.02em; color: var(--ink);
+  }
+  .brand img { width: 28px; height: 28px; border-radius: 8px; }
+  .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 500; }
+  .nav-links a { color: var(--muted); transition: color .15s; }
+  .nav-links a:hover { color: var(--ink); }
+  .lang-btn {
+    padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font: 600 12px/1 inherit; cursor: pointer;
+    transition: background .15s;
+  }
+  .lang-btn:hover { background: var(--surface); }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .band { padding: 68px 0; }
+  .band.light { background: var(--bg); }
+  .band.gray { background: var(--surface); }
+  .center { text-align: center; }
+
+  .eyebrow {
+    font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--blue); margin: 0 0 10px;
+  }
+  h1 {
+    font-size: clamp(34px, 5.5vw, 54px); line-height: 1.08; letter-spacing: -.035em;
+    font-weight: 700; margin: 0 0 16px;
+  }
+  h2 {
+    font-size: clamp(26px, 4vw, 38px); line-height: 1.12; letter-spacing: -.03em;
+    font-weight: 700; margin: 0 0 12px;
+  }
+  h3 { font-size: 20px; line-height: 1.25; letter-spacing: -.02em; font-weight: 700; margin: 0 0 8px; }
+  .sub {
+    font-size: clamp(16px, 2.1vw, 20px); line-height: 1.48; color: var(--muted);
+    max-width: 680px; margin: 0 auto;
+  }
+
+  .hero-logo {
+    width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 18px;
+    box-shadow: 0 18px 40px rgba(0, 113, 227, .18);
+  }
+  .ver-meta { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 24px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    transition: transform .15s, background .15s; cursor: pointer; border: 0;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.blue { background: var(--blue); color: #fff; }
+  .btn.blue:hover { background: var(--blue-hover); }
+  .btn.ghost { background: transparent; color: var(--blue); border: 1px solid rgba(0, 113, 227, .35); }
+  .btn.ghost:hover { background: rgba(0, 113, 227, .06); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin-top: 24px; }
+
+  .trust-box {
+    margin-top: 34px; padding: 26px 28px; border-radius: 26px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+    border: 1px solid rgba(22, 163, 74, .22);
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    text-align: left;
+  }
+  .trust-icon {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: #16a34a; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 26px; flex: none;
+    box-shadow: 0 10px 24px rgba(22, 163, 74, .28);
+  }
+  .trust-copy { flex: 1; min-width: 240px; }
+  .trust-copy h3 { margin: 0 0 4px; font-size: 19px; color: #14532d; }
+  .trust-copy p { margin: 0; font-size: 14.5px; color: #374151; line-height: 1.5; }
+
+  .gallery-block { margin-top: 42px; }
+  .gallery-label {
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    letter-spacing: .04em; text-transform: uppercase; margin: 0 0 14px;
+  }
+  .shots {
+    display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 4px 2px 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .shots::-webkit-scrollbar { display: none; }
+  .shot { flex: 0 0 82%; max-width: 780px; margin: 0; scroll-snap-align: center; }
+  .shot.phone { flex: 0 0 220px; max-width: 220px; }
+  .shot img {
+    width: 100%; height: auto; border-radius: 20px;
+    border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0, 0, 0, .10);
+    cursor: zoom-in; background: #000;
+  }
+  .shot.phone img { border-radius: 26px; }
+  .shot figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted); text-align: center; }
+  .shot-nav { display: flex; justify-content: center; gap: 7px; margin-top: 6px; }
+  .shot-nav button {
+    width: 8px; height: 8px; padding: 0; border-radius: 999px; border: 0; cursor: pointer;
+    background: rgba(0, 0, 0, .18); transition: width .2s, background .2s;
+  }
+  .shot-nav button.on { width: 22px; background: var(--blue); }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 38px; }
+  .info-card {
+    padding: 26px; border-radius: 24px; background: var(--card); border: 1px solid var(--line);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .03);
+  }
+  .info-card h4 { margin: 0 0 12px; font-size: 17px; letter-spacing: -.01em; }
+  .info-card ol, .info-card ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.65; color: var(--muted); }
+  .info-card li { margin: 5px 0; }
+  .info-card b { color: var(--ink); }
+
+  .support-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+  .support-btn {
+    padding: 14px 26px; border-radius: 999px; background: var(--card);
+    border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 15px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .04); transition: transform .15s;
+  }
+  .support-btn:hover { transform: translateY(-2px); }
+
+  footer {
+    padding: 36px 20px 52px; text-align: center; font-size: 13px; color: var(--muted);
+    border-top: 1px solid var(--line); background: var(--surface);
+  }
+
+  #zoom {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, .92);
+    backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 100; cursor: zoom-out;
+  }
+  #zoom img { max-width: 100%; max-height: 100%; border-radius: 14px; }
+
+  @media (max-width: 780px) {
+    .nav-links { display: none; }
+    .two-col { grid-template-columns: 1fr; }
+    .band { padding: 52px 0; }
+    .shot { flex: 0 0 92%; }
+    .shot.phone { flex: 0 0 185px; max-width: 185px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="TPlay Lite">
+      <span>TPlay Lite</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-en="← Back to TPlay Auto">← Về trang TPlay Auto</a>
+      <a href="#setup" data-en="Setup Guide">Hướng dẫn cài</a>
+      <a href="#support" data-en="Support">Hỗ trợ</a>
+    </div>
+    <button id="lang" class="lang-btn" type="button" aria-label="Language">English</button>
+  </div>
+</nav>
+
+<section class="band light">
+  <div class="wrap">
+    <div class="center">
+      <img class="hero-logo" src="logo.png" alt="TPlay Lite">
+      <p class="eyebrow" data-en="TPLAY LITE · SAFE &amp; EFFORTLESS">TPLAY LITE · PHIÊN BẢN NHẸ MƯỢT &amp; AN TOÀN</p>
+      <h1 data-en="Clean Dashboard. Ad-free YouTube.<br>Zero banking app headaches.">Dashboard tinh gọn. YouTube sạch quảng cáo.<br>Tắt hẳn Chế độ nhà phát triển.</h1>
+      <p class="sub" data-en="Prefer keeping Developer Options completely OFF for Banking &amp; VNeID apps, or using an Android 8–10 phone? TPlay Lite runs natively on Android Auto and shares the exact same TPlay account.">Dành cho bạn muốn <b>tắt hoàn toàn Chế độ nhà phát triển</b> để dùng Ngân hàng &amp; VNeID thoải mái, hoặc dùng máy <b>Android 8–10</b>. Dùng chung 100% tài khoản &amp; gói cước với TPlay Auto.</p>
+
+      <div class="btn-row">
+        <a id="dl-lite-hero" class="btn blue" href="https://github.com/shinchii/tplay/releases/download/lite-v1.3.0/TPlayLite-1.3.0.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+          <span id="dl-lite-text" data-en="Download TPlay Lite">Tải TPlay Lite</span>
+        </a>
+        <a class="btn ghost" href="index.html" data-en="← View TPlay Auto (Full Edition)">← Xem TPlay Auto (Bản đầy đủ)</a>
+      </div>
+      <div class="ver-meta" id="meta-lite" data-en="Android 8.0+ · Auto OTA updates · Shared account with TPlay Auto">Android 8.0 trở lên · Tự cập nhật OTA · Dùng chung tài khoản TPlay Auto</div>
+    </div>
+
+    <div class="trust-box">
+      <div class="trust-icon">🛡</div>
+      <div class="trust-copy">
+        <h3 data-en="No Developer Options required — 100% Banking &amp; VNeID friendly">Không cần bật Chế độ nhà phát triển — Dùng Ngân hàng &amp; VNeID thoải mái</h3>
+        <p data-en="Ad-free YouTube, VTV Go, background audio across Google Maps, Bento Dashboard with GPS weather &amp; Trackpad for non-touch cars.">Xem YouTube chặn quảng cáo, VTV Go, phát nhạc nền khi chuyển sang Google Maps, Dashboard đồng hồ thời tiết GPS &amp; Trackpad cho xe không cảm ứng.</p>
+      </div>
+      <a id="dl-lite-sec" class="btn blue" href="https://github.com/shinchii/tplay/releases/download/lite-v1.3.0/TPlayLite-1.3.0.apk" data-en="Download TPlay Lite">Tải TPlay Lite</a>
+    </div>
+
+    <div class="gallery-block">
+      <p class="gallery-label" data-en="TPlay Lite on the car display">Hình ảnh TPlay Lite trên màn hình xe</p>
+      <div class="shots" id="lite-car-shots">
+        <figure class="shot"><img src="img/lite-car-1.webp" width="1600" height="893" loading="lazy" alt="Dashboard TPlay Lite trên màn hình xe"><figcaption data-en="DailyMe Bento Dashboard: live clock, GPS weather, custom photo &amp; quick links">Dashboard đồng hồ, thời tiết, ảnh nền cá nhân &amp; lối tắt YouTube, VTV Go</figcaption></figure>
+        <figure class="shot"><img src="img/lite-car-2.webp" width="1600" height="893" loading="lazy" alt="Xem YouTube không quảng cáo trên TPlay Lite"><figcaption data-en="Ad-free YouTube with sleek left toolbar &amp; background playback">Xem YouTube chặn &amp; tự bỏ qua quảng cáo, thanh điều khiển gọn bên trái</figcaption></figure>
+        <figure class="shot"><img src="img/lite-car-3.webp" width="1600" height="893" loading="lazy" alt="Tìm kiếm video YouTube ngay trên màn hình xe"><figcaption data-en="Search YouTube or web pages right on the car screen or from your phone">Tìm kiếm video YouTube, VTV Go trực tiếp trên màn xe hoặc gửi từ điện thoại</figcaption></figure>
+      </div>
+      <div class="shot-nav" id="lite-car-nav"></div>
+    </div>
+
+    <div class="gallery-block">
+      <p class="gallery-label" data-en="TPlay Lite phone app">Giao diện TPlay Lite trên điện thoại</p>
+      <div class="shots" id="lite-app-shots">
+        <figure class="shot phone"><img src="img/lite-app-1.webp" width="720" height="1616" loading="lazy" alt="Trang chủ TPlay Lite"><figcaption data-en="Home: status, quick links, recent history &amp; voice search">Trang chủ: trạng thái sẵn sàng, liên kết nhanh &amp; tìm giọng nói</figcaption></figure>
+        <figure class="shot phone"><img src="img/lite-app-2.webp" width="720" height="1616" loading="lazy" alt="Bàn di chuột Trackpad cho xe không cảm ứng"><figcaption data-en="Built-in Trackpad &amp; media controls for non-touch cars">Bàn di chuột Trackpad &amp; điều khiển nhạc cho xe không cảm ứng</figcaption></figure>
+        <figure class="shot phone"><img src="img/lite-app-3.webp" width="720" height="1616" loading="lazy" alt="Tùy biến giao diện Dashboard, ảnh nền, thời tiết GPS"><figcaption data-en="Customize wallpaper, GPS weather, Day/Night theme &amp; Desktop zoom">Tùy biến ảnh nền xe, thời tiết GPS, chế độ Ngày/Đêm &amp; Desktop Mode</figcaption></figure>
+        <figure class="shot phone"><img src="img/lite-app-4.webp" width="720" height="1616" loading="lazy" alt="Cài đặt tài khoản, ngôn ngữ Anh/Việt, cập nhật OTA"><figcaption data-en="Shared account, EN/VI language, diagnostic logs &amp; auto OTA">Tài khoản dùng chung, đa ngôn ngữ Anh/Việt, gửi log lỗi &amp; OTA</figcaption></figure>
+      </div>
+      <div class="shot-nav" id="lite-app-nav"></div>
+    </div>
+
+    <div id="setup" class="two-col">
+      <div class="info-card">
+        <h4 data-en="Quick Setup (TPlay Lite)">Hướng dẫn cài TPlay Lite</h4>
+        <ol>
+          <li data-en="Tap &lt;b&gt;Download TPlay Lite&lt;/b&gt; and install the &lt;b&gt;.apk&lt;/b&gt; file.">Bấm <b>Tải TPlay Lite</b> và cài file <b>.apk</b>.</li>
+          <li data-en="Open TPlay Lite and complete the 3 guided steps to activate Play Store source.">Mở TPlay Lite, làm theo 3 bước hướng dẫn trên màn hình để kích hoạt nguồn CH Play.</li>
+          <li data-en="Turn &lt;b&gt;Developer Options OFF&lt;/b&gt; right on the Home screen so banking apps work normally.">Bấm <b>Tắt Tùy chọn nhà phát triển</b> ngay trên Trang chủ để dùng app Ngân hàng &amp; VNeID thoải mái.</li>
+          <li data-en="Sign in with your existing TPlay account and plug into your car.">Đăng nhập bằng tài khoản TPlay Auto sẵn có (hoặc dùng thử 7 ngày) rồi cắm vào xe.</li>
+        </ol>
+      </div>
+      <div class="info-card" id="lite-news-card">
+        <h4 id="lite-news-title" data-en="Latest in TPlay Lite">Có gì mới trong TPlay Lite</h4>
+        <ul id="lite-news">
+          <li data-en="Auto OTA update popup, EN/VI language selector, FCM push notifications &amp; GPS weather.">Tự động báo cập nhật OTA, đa ngôn ngữ Anh/Việt, thông báo đẩy FCM &amp; thời tiết GPS.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="support" class="band gray">
+  <div class="wrap center">
+    <p class="eyebrow" data-en="COMMUNITY &amp; SUPPORT">HỖ TRỢ KHÁCH HÀNG</p>
+    <h2 data-en="We&#x27;re here to help.">Cần hỗ trợ cài đặt?</h2>
+    <p class="sub" data-en="Join our community group for quick setup tips, car compatibility help, and updates.">Tham gia nhóm cộng đồng để được hướng dẫn cài đặt nhanh, chia sẻ kinh nghiệm theo từng dòng xe và cập nhật bản mới.</p>
+    <div class="support-row">
+      <a class="support-btn vi-only" href="https://zalo.me/g/epn5z0myyjj6p8f47rbc" target="_blank" rel="noopener">Nhóm hỗ trợ Zalo</a>
+      <a class="support-btn" href="https://www.facebook.com/share/g/1A64SE6KYq/" target="_blank" rel="noopener" data-en="Facebook Support Group">Nhóm hỗ trợ Facebook</a>
+      <a class="support-btn" href="index.html" data-en="← Back to TPlay Auto">← Về trang chủ TPlay Auto</a>
+    </div>
+  </div>
+</section>
+
+<footer data-en="© TPlay · TPlay Lite · tplay.io.vn">© TPlay · TPlay Lite · tplay.io.vn</footer>
+
+<script>
+  [
+    ["lite-car-shots", "lite-car-nav"],
+    ["lite-app-shots", "lite-app-nav"]
+  ].forEach(function (ids) {
+    var box = document.getElementById(ids[0]), nav = document.getElementById(ids[1]);
+    if (!box || !nav) return;
+    var shots = box.querySelectorAll(".shot");
+    shots.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.setAttribute("aria-label", "Image " + (i + 1));
+      b.onclick = function () { box.scrollTo({ left: s.offsetLeft - box.offsetLeft - 4, behavior: "smooth" }); };
+      nav.appendChild(b);
+      var img = s.querySelector("img");
+      if (img) {
+        img.onclick = function () {
+          var z = document.createElement("div"); z.id = "zoom";
+          var im = document.createElement("img"); im.src = this.src; im.alt = this.alt;
+          z.appendChild(im); z.onclick = function () { z.remove(); };
+          document.body.appendChild(z);
+        };
+      }
+    });
+    function mark() {
+      var mid = box.scrollLeft + box.clientWidth / 2, best = 0, dist = 1e9;
+      shots.forEach(function (s, i) {
+        var c = s.offsetLeft - box.offsetLeft + s.offsetWidth / 2, k = Math.abs(c - mid);
+        if (k < dist) { dist = k; best = i; }
+      });
+      nav.querySelectorAll("button").forEach(function (b, i) { b.className = i === best ? "on" : ""; });
+    }
+    box.addEventListener("scroll", mark, { passive: true });
+    mark();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { var z = document.getElementById("zoom"); if (z) z.remove(); }
+  });
+
+  var LANG = (function () {
+    try { var saved = localStorage.getItem("tplay_lang"); if (saved === "vi" || saved === "en") return saved; } catch (e) {}
+    var l = (navigator.languages && navigator.languages[0]) || navigator.language || "vi";
+    return /^vi/i.test(l) ? "vi" : "en";
+  })();
+
+  var updateLite = null;
+
+  function renderLiteUpdate() {
+    var l = updateLite;
+    if (!l || !l.apk) return;
+    var en = LANG === "en";
+    ["dl-lite-hero", "dl-lite-sec"].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.href = l.apk;
+    });
+    var t = document.getElementById("dl-lite-text");
+    if (t) t.textContent = (en ? "Download TPlay Lite " : "Tải TPlay Lite ") + l.version;
+    var sec = document.getElementById("dl-lite-sec");
+    if (sec) sec.textContent = (en ? "Download TPlay Lite " : "Tải TPlay Lite ") + l.version;
+    var mb = l.size ? " · " + (l.size / 1048576).toFixed(0) + " MB" : "";
+    var meta = document.getElementById("meta-lite");
+    if (meta) {
+      meta.textContent = en
+        ? "v" + l.version + " · " + l.date + mb + " · Android 8.0+"
+        : "Phiên bản " + l.version + " · " + l.date + mb + " · Android 8.0+";
+    }
+    var ul = document.getElementById("lite-news");
+    if (ul && !en && l.notes && l.notes.length) {
+      ul.innerHTML = "";
+      l.notes.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; ul.appendChild(li); });
+      document.getElementById("lite-news-title").textContent = "Có gì mới trong TPlay Lite " + l.version;
+    }
+  }
+
+  function applyLang() {
+    var en = LANG === "en";
+    document.documentElement.lang = LANG;
+    document.title = en
+      ? "TPlay Lite – Lightweight, Zero Developer Options for Android Auto"
+      : "TPlay Lite – Nhẹ mượt, không cần bật Chế độ nhà phát triển cho Android Auto";
+    document.querySelectorAll("[data-en]").forEach(function (el) {
+      if (el.dataset.vi === undefined) el.dataset.vi = el.innerHTML;
+      el.innerHTML = en ? el.dataset.en : el.dataset.vi;
+    });
+    document.getElementById("lang").textContent = en ? "Tiếng Việt" : "English";
+    renderLiteUpdate();
+  }
+
+  document.getElementById("lang").onclick = function () {
+    LANG = LANG === "en" ? "vi" : "en";
+    try { localStorage.setItem("tplay_lang", LANG); } catch (e) {}
+    applyLang();
+  };
+  applyLang();
+
+  fetch("update-lite.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (l) { updateLite = l; renderLiteUpdate(); })
+    .catch(function () {});
+</script>
+</body>
+</html>

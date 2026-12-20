@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPlay Auto – Đưa mọi ứng dụng &amp; 13 Bảng lái VIP lên màn hình ô tô</title>
+<meta name="description" content="TPlay Auto cho Android Auto: mở mọi ứng dụng điện thoại (Vietmap, Google Maps, YouTube, Zalo), chia 4 màn hình cùng lúc và kho 13 Bảng lái Showroom VIP cực sang.">
+<meta property="og:title" content="TPlay Auto – Ứng dụng &amp; Bảng lái Showroom VIP cho Android Auto">
+<meta property="og:description" content="Chia 4 màn hình, mở mọi app Android và kho 13 Bảng lái VIP (nổi bật Xe của VIP 3 &amp; VIP 2). Dùng thử miễn phí 7 ngày.">
+<meta property="og:image" content="https://tplay.io.vn/img/dash-vip-2.webp">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg: #fbfbfd;
+    --surface: #f5f5f7;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --line: rgba(0, 0, 0, .08);
+    --blue: #0071e3;
+    --blue-hover: #0077ed;
+    --amber: #f59e0b;
+    --green: #16a34a;
+    --dark-bg: #000000;
+    --dark-card: #161617;
+    --dark-line: rgba(255, 255, 255, .12);
+    --dark-ink: #f5f5f7;
+    --dark-muted: #a1a1a6;
+    --radius: 26px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  html[lang="en"] .vi-only { display: none !important; }
+
+  /* Sticky Apple Glass Navbar */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(251, 251, 253, .82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 0 20px; height: 54px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 18px; letter-spacing: -.02em; color: var(--ink);
+  }
+  .brand img { width: 28px; height: 28px; border-radius: 8px; }
+  .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 500; }
+  .nav-links a { color: var(--muted); transition: color .15s; }
+  .nav-links a:hover { color: var(--ink); }
+  .lang-btn {
+    padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font: 600 12px/1 inherit; cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .lang-btn:hover { background: var(--surface); }
+
+  /* Containers */
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .band { padding: 76px 0; }
+  .band.light { background: var(--bg); }
+  .band.gray { background: var(--surface); }
+  .band.dark { background: var(--dark-bg); color: var(--dark-ink); }
+
+  /* Typography */
+  .eyebrow {
+    font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--blue); margin: 0 0 10px;
+  }
+  .band.dark .eyebrow { color: #ffb300; }
+  h1 {
+    font-size: clamp(36px, 6vw, 58px); line-height: 1.06; letter-spacing: -.035em;
+    font-weight: 700; margin: 0 0 16px;
+  }
+  h2 {
+    font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; letter-spacing: -.03em;
+    font-weight: 700; margin: 0 0 14px;
+  }
+  h3 { font-size: 21px; line-height: 1.25; letter-spacing: -.02em; font-weight: 700; margin: 0 0 8px; }
+  .sub {
+    font-size: clamp(17px, 2.2vw, 21px); line-height: 1.45; color: var(--muted);
+    max-width: 680px; margin: 0 auto; font-weight: 400;
+  }
+  .band.dark .sub { color: var(--dark-muted); }
+  .center { text-align: center; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 24px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    transition: transform .15s, background .15s, opacity .15s; cursor: pointer; border: 0;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.blue { background: var(--blue); color: #fff; }
+  .btn.blue:hover { background: var(--blue-hover); }
+  .btn.amber { background: #ffb300; color: #1a1300; }
+  .btn.amber:hover { background: #ffc233; }
+  .btn.ghost { background: transparent; color: var(--blue); border: 1px solid rgba(0, 113, 227, .35); }
+  .btn.ghost:hover { background: rgba(0, 113, 227, .06); }
+  .btn.ghost-dark { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .25); }
+  .btn.ghost-dark:hover { background: rgba(255, 255, 255, .08); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  /* Hero Product Chooser */
+  .hero { padding: 64px 0 72px; text-align: center; }
+  .hero-logo {
+    width: 76px; height: 76px; border-radius: 20px; margin: 0 auto 20px;
+    box-shadow: 0 18px 40px rgba(0, 113, 227, .18);
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+    margin-top: 40px; text-align: left;
+  }
+  .product-card {
+    border-radius: 28px; padding: 30px 28px; display: flex; flex-direction: column;
+    justify-content: space-between; position: relative; overflow: hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .product-card:hover { transform: translateY(-3px); }
+  .product-card.auto-card {
+    background: linear-gradient(160deg, #161619 0%, #09090b 100%);
+    color: #f5f5f7; border: 1px solid rgba(255, 255, 255, .1);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, .18);
+  }
+  .product-card.lite-card {
+    background: linear-gradient(160deg, #ffffff 0%, #eef5ff 100%);
+    color: var(--ink); border: 1px solid rgba(0, 113, 227, .16);
+    box-shadow: 0 24px 50px rgba(0, 113, 227, .09);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+    border-radius: 999px; font-size: 12px; font-weight: 700; width: fit-content; margin-bottom: 14px;
+  }
+  .pill.pro { background: rgba(255, 179, 0, .16); color: #ffc133; }
+  .pill.safe { background: #dcfce7; color: #15803d; }
+  .product-card h3 { font-size: 28px; margin: 0 0 8px; letter-spacing: -.03em; }
+  .product-card p.desc { margin: 0 0 18px; font-size: 15px; line-height: 1.5; }
+  .auto-card p.desc { color: var(--dark-muted); }
+  .lite-card p.desc { color: var(--muted); }
+  .card-points { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; font-size: 14px; }
+  .card-points li { display: flex; align-items: flex-start; gap: 8px; }
+  .card-points .ck { font-weight: 800; flex: none; }
+  .auto-card .ck { color: #ffb300; }
+  .lite-card .ck { color: var(--green); }
+  .ver-meta { font-size: 12px; margin-top: 12px; opacity: .72; }
+  .hero-thumb {
+    width: 100%; height: 148px; object-fit: cover; object-position: center 42%;
+    border-radius: 14px; margin: 2px 0 14px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .14);
+  }
+  .auto-card .hero-thumb { border: 1px solid rgba(255, 255, 255, .12); }
+  .lite-card .hero-thumb { border: 1px solid rgba(0, 113, 227, .12); box-shadow: 0 8px 20px rgba(0, 113, 227, .09); }
+  .shared-banner {
+    margin: 24px auto 0; max-width: 720px; padding: 14px 20px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--line);
+    font-size: 14px; color: var(--muted); text-align: center;
+  }
+  .shared-banner b { color: var(--ink); }
+
+  /* Trust Highlight Card for TPlay Lite */
+  .trust-box {
+    margin: 32px 0 36px; padding: 26px 28px; border-radius: 24px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+    border: 1px solid #bbf7d0;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .trust-icon {
+    width: 56px; height: 56px; border-radius: 16px; background: #16a34a; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 28px; flex: none;
+    box-shadow: 0 10px 24px rgba(22, 163, 74, .25);
+  }
+  .trust-copy { flex: 1; min-width: 240px; }
+  .trust-copy h3 { color: #14532d; margin: 0 0 4px; font-size: 20px; }
+  .trust-copy p { margin: 0; color: #166534; font-size: 15px; }
+
+  /* Galleries */
+  .gallery-block { margin-top: 34px; }
+  .gallery-label {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); margin: 0 0 14px;
+  }
+  .band.dark .gallery-label { color: var(--dark-muted); }
+  .shots {
+    display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding-bottom: 6px; scrollbar-width: none;
+  }
+  .shots::-webkit-scrollbar { display: none; }
+  .shot { flex: 0 0 82%; max-width: 760px; scroll-snap-align: center; margin: 0; }
+  .shot img {
+    width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+    border-radius: 20px; cursor: zoom-in;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .14);
+  }
+  .band.dark .shot img { border: 1px solid var(--dark-line); background: #0a0a0c; }
+  .shot figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); text-align: center; }
+  .band.dark .shot figcaption { color: var(--dark-muted); }
+
+  /* Raw Phone Screenshots (no car mockup) */
+  .shot.phone { flex: 0 0 215px; max-width: 215px; }
+  .shot.phone img {
+    aspect-ratio: 9 / 20; object-fit: cover; border-radius: 26px;
+    border: 1px solid rgba(0, 0, 0, .12);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, .12);
+  }
+  .band.dark .shot.phone img { border: 2px solid rgba(255, 255, 255, .16); }
+
+  .shot-nav { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .shot-nav button {
+    width: 8px; height: 8px; padding: 0; border-radius: 999px; border: 0;
+    background: rgba(128, 128, 134, .35); cursor: pointer; transition: all .2s;
+  }
+  .shot-nav button.on { background: var(--blue); width: 24px; }
+  .band.dark .shot-nav button.on { background: #ffb300; }
+
+  /* Bento Feature Grid */
+  .bento {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; margin-top: 32px;
+  }
+  .bento-card {
+    padding: 22px; border-radius: 22px; background: var(--card); border: 1px solid var(--line);
+  }
+  .band.dark .bento-card { background: var(--dark-card); border-color: var(--dark-line); }
+  .bento-card b { display: block; font-size: 16px; margin-bottom: 6px; letter-spacing: -.01em; }
+  .bento-card span { font-size: 14px; color: var(--muted); display: block; line-height: 1.5; }
+  .band.dark .bento-card span { color: var(--dark-muted); }
+
+  /* Release notes & Install Accordion / Card */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+  .info-card {
+    padding: 24px; border-radius: 22px; background: var(--card); border: 1px solid var(--line);
+  }
+  .band.dark .info-card { background: var(--dark-card); border-color: var(--dark-line); }
+  .info-card h4 { margin: 0 0 12px; font-size: 17px; letter-spacing: -.01em; }
+  .info-card ol, .info-card ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.65; color: var(--muted); }
+  .band.dark .info-card ol, .band.dark .info-card ul { color: var(--dark-muted); }
+  .info-card li { margin: 5px 0; }
+  .info-card b { color: var(--ink); }
+  .band.dark .info-card b { color: var(--dark-ink); }
+
+  /* Comparison Table */
+  .table-wrap {
+    margin-top: 34px; border-radius: 24px; overflow: hidden;
+    background: var(--card); border: 1px solid var(--line);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .04);
+  }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.cmp th, table.cmp td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+  table.cmp tr:last-child td { border-bottom: 0; }
+  table.cmp thead th { background: var(--surface); font-size: 14px; font-weight: 700; color: var(--ink); }
+  table.cmp td:nth-child(2), table.cmp td:nth-child(3),
+  table.cmp th:nth-child(2), table.cmp th:nth-child(3) { text-align: center; width: 24%; }
+  .yes { color: var(--green); font-weight: 700; }
+  .muted-cell { color: var(--muted); font-size: 13px; }
+
+  /* Pricing */
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .plan {
+    background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+    padding: 28px 20px; text-align: center; position: relative;
+  }
+  .plan.featured {
+    border: 2px solid var(--blue);
+    box-shadow: 0 18px 40px rgba(0, 113, 227, .12);
+  }
+  .plan-tag {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--blue); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .plan .name { font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .plan .price { font-size: 32px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+  .plan .sub-price { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* Support */
+  .support-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+  .support-btn {
+    padding: 14px 26px; border-radius: 999px; background: var(--card);
+    border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 15px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .04); transition: transform .15s;
+  }
+  .support-btn:hover { transform: translateY(-2px); }
+
+  footer {
+    padding: 36px 20px 52px; text-align: center; font-size: 13px; color: var(--muted);
+    border-top: 1px solid var(--line); background: var(--surface);
+  }
+
+  /* 10-Dashboard Showcase */
+  .dash-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 32px;
+  }
+  .dash-card {
+    background: #111520; border: 1px solid rgba(255, 255, 255, .10); border-radius: 22px;
+    overflow: hidden; transition: transform .2s ease, border-color .2s ease;
+  }
+  .dash-card:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, .24); }
+  .dash-thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #070a12; }
+  .dash-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  .dash-badge {
+    position: absolute; top: 12px; right: 12px; padding: 5px 11px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .01em; backdrop-filter: blur(8px);
+  }
+  .dash-badge.free { background: rgba(20, 83, 45, .90); color: #86efac; border: 1px solid rgba(134, 239, 172, .4); }
+  .dash-badge.paid { background: rgba(9, 13, 22, .86); color: #fde047; border: 1px solid rgba(253, 224, 71, .45); }
+  .dash-badge.vip { background: linear-gradient(90deg, #f5c451, #d97706); color: #1a1204; border: 1px solid rgba(254, 240, 138, .85); font-weight: 800; }
+  .dash-card.vip { border-color: rgba(245, 196, 81, .45); }
+
+  /* VIP 2 Hero Spotlight Showcase */
+  .vip2-spotlight {
+    margin-top: 28px; padding: 28px; border-radius: 30px;
+    background: linear-gradient(135deg, #0b101b 0%, #121826 55%, #0a1412 100%);
+    border: 1.5px solid rgba(34, 197, 94, .45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .24), 0 0 0 1px rgba(245, 196, 81, .16) inset;
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center;
+    color: #f5f7fc; text-align: left;
+  }
+  .vip2-media {
+    position: relative; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .45);
+    border: 1px solid rgba(255, 255, 255, .16);
+  }
+  .vip2-media img { width: 100%; height: auto; cursor: zoom-in; display: block; }
+  .vip2-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .vip2-tag {
+    display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .vip2-tag.gold { background: linear-gradient(90deg, #f5c451, #d97706); color: #1a1204; }
+  .vip2-tag.green { background: rgba(34, 197, 94, .18); color: #4ade80; border: 1px solid rgba(74, 222, 128, .45); }
+  .vip2-info h3 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; margin: 0 0 10px; color: #fff; }
+  .vip2-info p.lead { margin: 0 0 16px; color: #cbd5e1; font-size: 15px; line-height: 1.55; }
+  .vip2-list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 9px; font-size: 14.5px; color: #e2e8f0; }
+  .vip2-list li { display: flex; gap: 9px; align-items: flex-start; }
+  .vip2-list .dot { color: #22c55e; font-weight: 800; flex: none; }
+  .lite-pill-link {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 18px;
+    padding: 8px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    background: var(--surface); color: var(--muted); border: 1px solid var(--line);
+    transition: color .15s, border-color .15s;
+  }
+  .lite-pill-link:hover { color: var(--blue); border-color: rgba(0, 113, 227, .35); }
+  @media (max-width: 860px) {
+    .vip2-spotlight { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
+  }
+  .dash-body { padding: 16px 18px 18px; }
+  .dash-body h3 { margin: 0 0 6px; font-size: 18px; color: #f5f7fc; letter-spacing: -.01em; }
+  .dash-body p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--dark-muted); }
+  .dash-bundle {
+    margin-top: 26px; padding: 22px 24px; border-radius: 24px;
+    background: linear-gradient(135deg, rgba(29, 78, 216, .32), rgba(124, 58, 237, .32));
+    border: 1px solid rgba(167, 139, 250, .35);
+    display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  }
+  .dash-bundle h4 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+  .dash-bundle p { margin: 0; font-size: 14px; color: rgba(255, 255, 255, .82); line-height: 1.5; }
+
+  /* Lightbox Zoom */
+  #zoom {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, .92);
+    backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 100; cursor: zoom-out;
+  }
+  #zoom img { max-width: 100%; max-height: 100%; border-radius: 14px; }
+
+  @media (max-width: 780px) {
+    .nav-links { display: none; }
+    .hero-grid, .two-col, .plans, .dash-grid { grid-template-columns: 1fr; }
+    .hero-thumb { height: 132px; }
+    .band { padding: 54px 0; }
+    .shot { flex: 0 0 92%; }
+    .shot.phone { flex: 0 0 185px; max-width: 185px; }
+    table.cmp th, table.cmp td { padding: 12px 10px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <img src="logo.png" alt="TPlay Auto">
+      <span>TPlay Auto</span>
+    </a>
+    <div class="nav-links">
+      <a href="#tplay-auto" data-en="Features">Tính năng</a>
+      <a href="#dashboards" data-en="12 Dashboards">12 Bảng lái</a>
+      <a href="#pricing" data-en="Pricing">Bảng giá</a>
+      <a href="#support" data-en="Support">Hỗ trợ</a>
+    </div>
+    <button id="lang" class="lang-btn" type="button" aria-label="Language">English</button>
+  </div>
+</nav>
+
+<!-- HERO: FOCUSED ON TPLAY AUTO -->
+<section class="hero band light">
+  <div class="wrap center">
+    <img class="hero-logo" src="logo.png" alt="TPlay Auto">
+    <p class="eyebrow" data-en="TPLAY AUTO · ANDROID AUTO PRO">TPLAY AUTO · ANDROID AUTO ĐỈNH CAO</p>
+    <h1 data-en="Every phone app.<br>Luxury VIP cockpit on your car.">Mọi ứng dụng điện thoại.<br>Bảng lái Showroom VIP trên màn xe.</h1>
+    <p class="sub" data-en="Bring Vietmap, Google Maps, YouTube, Zalo &amp; Netflix to your car screen, split up to 4 apps at once, and transform your cockpit with 12 Luxury Dashboards.">Đưa mọi ứng dụng Android (Vietmap Live, Google Maps, YouTube, Zalo, Netflix…) lên màn hình ô tô, <b>chia tối đa 4 màn hình</b> cùng lúc và biến khoang lái thành <b>Showroom VIP</b> với 12 Bảng lái cao cấp.</p>
+
+    <div class="btn-row" style="justify-content:center; margin-top:26px;">
+      <a id="dl-auto-hero" class="btn amber" href="https://github.com/shinchii/tplay/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+        <span id="dl-auto-text" data-en="Download TPlay Auto">Tải TPlay Auto</span>
+      </a>
+      <a class="btn ghost" href="#dashboards" data-en="Explore 12 Dashboards">Xem 12 Bảng lái</a>
+    </div>
+    <div class="ver-meta" id="meta-auto" data-en="Android 8.0+ · Auto OTA updates · 7-day free trial">Android 8.0 trở lên · Tự cập nhật OTA · Dùng thử miễn phí 7 ngày</div>
+  </div>
+</section>
+
+<!-- SECTION 2: TPLAY AUTO (DEEP APPLE PRO DARK) -->
+<section id="tplay-auto" class="band dark">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow" data-en="TPLAY AUTO · PRO EDITION">TPLAY AUTO · BẢN CHUYÊN NGHIỆP</p>
+      <h2 data-en="Every phone app.<br>Up to 4 screens at once.">Mọi ứng dụng điện thoại.<br>Chia tối đa 4 màn hình cùng lúc.</h2>
+      <p class="sub" data-en="Full Android mirroring for Android Auto: run Google Maps, Vietmap, Waze, YouTube, Netflix, Zalo and any app on your phone side by side.">Trải nghiệm toàn diện nhất trên màn hình ô tô: chạy đồng thời Google Maps, Vietmap, YouTube, Zalo, Netflix… kèm điều khiển giọng nói tiếng Việt.</p>
+      <div class="btn-row" style="justify-content:center; margin-top:24px;">
+        <a id="dl-auto-sec" class="btn amber" href="https://github.com/shinchii/tplay/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+          <span id="dl-auto-sec-text" data-en="Download TPlay Auto">Tải TPlay Auto</span>
+        </a>
+        <a id="drive" class="btn ghost-dark" href="#" hidden data-en="Backup download (Google Drive)">Tải dự phòng (Google Drive)</a>
+      </div>
+    </div>
+
+    <div class="gallery-block">
+      <p class="gallery-label" data-en="TPlay Auto in the car">Hình ảnh TPlay Auto trên xe</p>
+      <div class="shots" id="auto-car-shots">
+        <figure class="shot"><img src="img/xe-4.webp" width="1600" height="901" loading="lazy" alt="Chia 4 màn hình và mở mọi ứng dụng"><figcaption data-en="Four apps at once, and every app of your phone">Chia 4 màn hình, mở được mọi ứng dụng trong điện thoại</figcaption></figure>
+        <figure class="shot"><img src="img/xe-1.webp" width="1600" height="900" loading="lazy" alt="Google Maps và YouTube cùng lúc trên màn hình xe"><figcaption data-en="Google Maps and YouTube together on the car screen">Google Maps và YouTube cùng lúc trên màn hình xe</figcaption></figure>
+        <figure class="shot"><img src="img/xe-2.webp" width="1600" height="900" loading="lazy" alt="Vừa xem bản đồ vừa xem video"><figcaption data-en="The map and a video side by side">Vừa xem bản đồ vừa xem video, chia đôi màn hình</figcaption></figure>
+        <figure class="shot"><img src="img/xe-3.webp" width="1600" height="894" loading="lazy" alt="Chia 4 ứng dụng trên màn hình xe"><figcaption data-en="Four apps on the car screen">Chia 4 ứng dụng trên màn hình xe</figcaption></figure>
+        <figure class="shot"><img src="img/xe-5.webp" width="1600" height="452" loading="lazy" alt="Mọi ứng dụng của điện thoại trên màn xe"><figcaption data-en="All your phone&#x27;s apps on the car screen">Mọi ứng dụng của điện thoại ngay trên màn xe</figcaption></figure>
+        <figure class="shot"><img src="img/xe-6.webp" width="1600" height="900" loading="lazy" alt="Chỉ đường trong khi xem video"><figcaption data-en="Directions while a video plays">Chỉ đường trong khi xem video</figcaption></figure>
+      </div>
+      <div class="shot-nav" id="auto-car-nav"></div>
+    </div>
+
+    <div class="gallery-block">
+      <p class="gallery-label" data-en="TPlay Auto phone app">Giao diện TPlay Auto trên điện thoại</p>
+      <div class="shots" id="auto-app-shots">
+        <figure class="shot phone"><img src="img/app-1.webp" width="720" height="1600" loading="lazy" alt="Trang chủ: trạng thái kết nối xe"><figcaption data-en="Home: the car connection at a glance">Trang chủ: trạng thái kết nối xe</figcaption></figure>
+        <figure class="shot phone"><img src="img/app-2.webp" width="720" height="1600" loading="lazy" alt="Kiểm tra kỹ trước khi ra xe"><figcaption data-en="Full check before driving: bridge, sound &amp; certificate">Kiểm tra trước khi ra xe: cầu nối, âm thanh, chứng chỉ</figcaption></figure>
+        <figure class="shot phone"><img src="img/app-3.webp" width="720" height="1600" loading="lazy" alt="Tùy chỉnh mọi thứ trên màn hình xe"><figcaption data-en="Everything on the car screen, your way">Tùy chỉnh mọi thứ trên màn hình xe</figcaption></figure>
+        <figure class="shot phone"><img src="img/app-4.webp" width="720" height="1600" loading="lazy" alt="Chọn bố cục 1 đến 4 ô trên màn xe"><figcaption data-en="Choose 1 to 4 tiles on the car screen">Chọn bố cục 1 đến 4 ô trên màn xe</figcaption></figure>
+        <figure class="shot phone"><img src="img/app-5.webp" width="720" height="1600" loading="lazy" alt="Màu sắc, hình nền và video nền"><figcaption data-en="Colours, wallpaper and video backgrounds">Màu sắc, hình nền và video nền</figcaption></figure>
+        <figure class="shot phone"><img src="img/app-6.webp" width="720" height="1600" loading="lazy" alt="Mua gói ngay trong ứng dụng"><figcaption data-en="Buy a plan right in the app">Mua gói ngay trong ứng dụng</figcaption></figure>
+      </div>
+      <div class="shot-nav" id="auto-app-nav"></div>
+    </div>
+
+    <div class="bento">
+      <div class="bento-card" data-en="&lt;b&gt;Split screen (1–4 apps)&lt;/b&gt;&lt;span&gt;Run maps, video, music and messaging side by side on the car display.&lt;/span&gt;"><b>Chia 1–4 màn hình</b><span>Vừa dẫn đường Google Maps / Vietmap vừa xem YouTube, nhạc… cùng lúc.</span></div>
+      <div class="bento-card" data-en="&lt;b&gt;Every Android app&lt;/b&gt;&lt;span&gt;Google Maps, Waze, YouTube, Netflix, Zalo and all apps installed on your phone.&lt;/span&gt;"><b>Mở mọi ứng dụng</b><span>Google Maps, Vietmap, Waze, YouTube, Netflix, Zalo… ngay trên màn hình xe.</span></div>
+      <div class="bento-card" data-en="&lt;b&gt;Calls &amp; Voice control&lt;/b&gt;&lt;span&gt;Answer phone, WhatsApp &amp; Messenger calls right on the car screen.&lt;/span&gt;"><b>Giọng nói tiếng Việt</b><span>“Chỉ đường về nhà”, “mở YouTube”, “phát nhạc…” nhanh chóng khi lái xe.</span></div>
+      <div class="bento-card" data-en="&lt;b&gt;Rotary knob &amp; buttons&lt;/b&gt;&lt;span&gt;Full control on non-touch cars using factory rotary knobs and buttons.&lt;/span&gt;"><b>Xe không cảm ứng</b><span>Điều khiển mượt bằng núm xoay và phím điều hướng nguyên bản trên xe.</span></div>
+    </div>
+
+    <div class="two-col">
+      <div class="info-card">
+        <h4 data-en="Install TPlay Auto">Hướng dẫn cài TPlay Auto</h4>
+        <ol>
+          <li data-en="Tap &lt;b&gt;Download TPlay Auto&lt;/b&gt; and wait for the &lt;b&gt;.apk&lt;/b&gt; file.">Bấm <b>Tải TPlay Auto</b> và đợi tải xong file <b>.apk</b>.</li>
+          <li data-en="Allow &lt;b&gt;installing unknown apps&lt;/b&gt;. If Play Protect warns, tap &lt;b&gt;More details → Install anyway&lt;/b&gt;.">Cho phép <b>cài ứng dụng không rõ nguồn gốc</b>. Nếu Play Protect cảnh báo, bấm <b>Thêm chi tiết → Vẫn cài đặt</b>.</li>
+          <li data-en="Open TPlay Auto, sign up with your email or phone (7 days free), then plug USB into your car.">Mở TPlay Auto, đăng ký bằng <b>SĐT hoặc email</b> (dùng thử 7 ngày), rồi cắm cáp USB vào xe.</li>
+          <li data-en="First time: wait for certificate setup, unplug and plug in again, then choose &lt;b&gt;TPlay Auto → Always&lt;/b&gt;.">Lần đầu app tự thiết lập chứng chỉ: rút cáp cắm lại rồi chọn <b>TPlay Auto → Luôn dùng</b>.</li>
+        </ol>
+      </div>
+      <div class="info-card" id="auto-news-card">
+        <h4 id="auto-news-title" data-en="Latest in TPlay Auto">Có gì mới trong TPlay Auto</h4>
+        <ul id="auto-news">
+          <li data-en="Automatic in-app updates: no need to download again from this page.">TPlay Auto tự động cập nhật bản mới ngay trong ứng dụng.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2B: 10 PREMIUM DASHBOARDS OF TPLAY AUTO -->
+<section id="dashboards" class="band dark" style="padding-top:20px; border-top:1px solid rgba(255,255,255,.07);">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow" data-en="TPLAY AUTO · 13 AUTOMOTIVE DASHBOARDS">TPLAY AUTO · KHO 13 BẢNG LÁI CAO CẤP</p>
+      <h2 data-en="13 Luxury Dashboards.<br>Switch styles in one tap.">13 Bảng Lái Đẳng Cấp.<br>Đổi phong cách chỉ với 1 chạm.</h2>
+      <p class="sub" data-en="TPlay Auto opens directly on your dashboard with live navigation maps, GPS speedometer, media controls &amp; rotary-knob support. Tap any photo to zoom in.">Mỗi khi kết nối lên xe, TPlay Auto tự mở thẳng vào bảng lái kèm bản đồ trực tiếp (Google Maps, Vietmap, Waze…), tốc độ GPS, trình phát nhạc và hỗ trợ phím xoay xe không cảm ứng. Chạm vào từng ảnh để xem phóng to.</p>
+    </div>
+
+    <!-- FLAGSHIP VIP 3 SPOTLIGHT RIGHT AT TOP OF DASHBOARDS -->
+    <div id="vip3-spotlight" class="vip2-spotlight" style="margin-bottom:24px;">
+      <div class="vip2-media">
+        <img src="img/dash-vip-3.webp" width="960" height="540" alt="Bảng lái Xe của VIP 3 — 3 Thẻ Kính Mờ + YouTube + Bản đồ">
+      </div>
+      <div class="vip2-info">
+        <div class="vip2-badges">
+          <span class="vip2-tag gold" data-en="NEW · ★ VIP 3 · 50,000đ ($5) · LIFETIME">MỚI · ★ VIP 3 · 50.000đ ($5) · VĨNH VIỄN</span>
+        </div>
+        <h3 data-en="VIP Garage 3 — Frosted Glass + Live YouTube">Xe của VIP 3 — 3 Thẻ Kính Mờ + YouTube trực tiếp</h3>
+        <p class="lead" data-en="3-card frosted glass cockpit with customizable 3D VIP car &amp; license plate, live YouTube player in the center, and live navigation map on the right. Tap the preview to zoom in.">Bố cục 3 thẻ kính mờ cực đẹp trên màn hình ô tô: thẻ trái hiện xe VIP 3D + tốc độ + biển số, thẻ giữa chạy YouTube trực tiếp và thẻ phải là bản đồ dẫn đường. Hỗ trợ đổi ảnh nền (Mây Tây Bắc, Bình minh nắng đẹp hoặc ảnh riêng từ máy).</p>
+      </div>
+    </div>
+
+    <!-- FLAGSHIP VIP 2 WHITE STUDIO SPOTLIGHT -->
+    <div id="vip2-spotlight" class="vip2-spotlight" style="margin-bottom:28px;">
+      <div class="vip2-media">
+        <img src="img/dash-vip-2.webp" width="960" height="540" alt="Bảng lái Xe của VIP 2 White Studio Showroom">
+      </div>
+      <div class="vip2-info">
+        <div class="vip2-badges">
+          <span class="vip2-tag gold" data-en="NEW · ★ VIP 2 · 50,000đ · LIFETIME">MỚI · ★ VIP 2 · 50.000đ · VĨNH VIỄN</span>
+        </div>
+        <h3 data-en="VIP Garage 2 — White Studio">Xe của VIP 2 — Showroom White Studio</h3>
+        <p class="lead" data-en="Minimalist editorial showroom cockpit inspired by luxury European cars. Tap the preview to zoom in.">Phong cách Showroom trắng tối giản chuẩn xe sang châu Âu — cực kỳ nổi bật trên mọi màn hình ngang ô tô. Chạm vào ảnh để phóng to.</p>
+        <ul class="vip2-list">
+          <li><span class="dot">✓</span><span data-en="&lt;b&gt;Auto Day / Night by clock (06:00–18:00):&lt;/b&gt; Crisp White Studio by day, anti-glare Obsidian dark studio at night."><b>Tự chuyển Sáng / Tối theo giờ (06:00–18:00):</b> Ban ngày trắng sứ sang trọng, ban đêm tự chuyển tối chống chói mắt.</span></li>
+          <li><span class="dot">✓</span><span data-en="&lt;b&gt;40 3D VN cars &amp; real specs:&lt;/b&gt; Displays Power (HP), Top Speed, 0–100 km/h &amp; glossy floor reflection."><b>Kho 40 dòng xe 3D &amp; thông số thực tế:</b> Hiện Công suất (HP), Tốc độ tối đa, Tăng tốc 0–100 &amp; sàn gương phản chiếu.</span></li>
+          <li><span class="dot">✓</span><span data-en="&lt;b&gt;Custom Vietnamese long flag plate:&lt;/b&gt; Enter your own plate number with Vietnam flag badge (white or yellow)."><b>Biển số dài cờ Việt Nam tùy biến:</b> Bấm đúng biển số xe của bạn, tùy chọn biển trắng cá nhân hoặc biển vàng dịch vụ.</span></li>
+        </ul>
+        <div class="btn-row" style="justify-content:flex-start; margin-top:0;">
+          <a id="dl-auto-vip2" class="btn amber" href="https://github.com/shinchii/tplay/releases/latest" data-en="Download TPlay Auto">Tải TPlay Auto ngay</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-minimal.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Tối giản TPlay Auto">
+          <span class="dash-badge free" data-en="FREE WITH ACCOUNT">MIỄN PHÍ THEO TÀI KHOẢN</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Minimal Luxury">Tối giản</h3>
+          <p data-en="Obsidian &amp; champagne-gold minimalist cockpit with large navigation map and clean speedometer.">Phong cách sang trọng tối giản đen – vàng champagne chuẩn xe Đức kèm bản đồ lớn và thẻ nhạc tinh gọn.</p>
+        </div>
+      </article>
+
+      <article class="dash-card vip">
+        <div class="dash-thumb">
+          <img src="img/dash-vip.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Xe của VIP Showroom Double Halo">
+          <span class="dash-badge vip" data-en="★ VIP · 50,000đ · Lifetime">★ VIP · 50.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="VIP Garage (Double Halo Showroom)">Xe của VIP</h3>
+          <p data-en="Bespoke Double-Halo showroom with 40 VN car models, real 3D paint colors, custom AI cutout car photo &amp; your own Vietnamese license plate.">Showroom ánh sáng kép Double Halo với 40 dòng xe phổ biến VN, đổi màu sơn 3D thật, tải ảnh xe thật tách nền AI &amp; bấm biển số riêng của bạn.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-garage.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Xe của tôi Showroom Studio">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="My Car (Showroom Studio)">Xe của tôi (Showroom Studio)</h3>
+          <p data-en="3D illuminated showroom stage with 15 popular cars &amp; on-device AI background removal for your own car photo.">Sân khấu Showroom 3D ánh đèn LED kèm 15 mẫu xe phổ biến tại Việt Nam và AI tự động tách nền ảnh chụp xe thật của bạn.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-map-hud.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Bản đồ TPlay Auto">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Map HUD">Bản đồ</h3>
+          <p data-en="Edge-to-edge live navigation map with dual glowing circular speed &amp; turn-by-turn dials.">Bản đồ dẫn đường tràn viền kèm 2 đồng hồ tròn phát sáng tốc độ &amp; chỉ đường trực quan (ẩn/hiện 1 chạm).</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-carplay.webp" width="1280" height="720" loading="lazy" alt="Bảng lái CarPlay TPlay Auto">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3>CarPlay</h3>
+          <p data-en="Apple CarPlay-inspired layout with live map, wavy-scrubber media card &amp; smart suggestions.">Bố cục kính mờ phong cách Apple CarPlay hiện đại gồm bản đồ trực tiếp, thẻ nhạc sóng âm và thẻ gợi ý thông minh.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-sport.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Cụm đồng hồ thể thao">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Sport Cluster">Cụm đồng hồ</h3>
+          <p data-en="Angled wing digital speed &amp; power gauges flanking the live map with ECO / COMFORT / SPORT modes.">Cụm đồng hồ điện tử cánh chim hai bên bản đồ trung tâm cùng thanh chọn chế độ lái ECO · COMFORT · SPORT.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-supercar.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Siêu xe Supercar HUD">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Supercar HUD">Siêu xe</h3>
+          <p data-en="Sweeping 0–300 km/h top arc, carbon-gold telemetry &amp; interactive C · S · T drive-mode dial.">Thanh vòng tua 0–300 km/h vòm trên phong cách siêu xe, thông số hiệu năng và núm chuyển chế độ C · S · T.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-aurora.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Cực quang Aurora">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Aurora Ambient">Cực quang</h3>
+          <p data-en="Vibrant multi-orb aurora ambient glow with 4 switchable color palettes right from the dock.">Hiệu ứng ánh sáng cực quang rực rỡ lung linh ban đêm kèm 4 bảng màu đổi nhanh ngay trên thanh dock.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-cyber.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Đua đêm Cyberpunk">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Night Racer (Cyber)">Đua đêm</h3>
+          <p data-en="Electric cyan &amp; hot-pink cyberpunk cockpit with top LED speed strip for night drives.">Phong cách Cyberpunk xanh neon – hồng điện tử cá tính với dải LED tốc độ chạy ngang đỉnh màn hình.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-skyzen.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Sắc trời Sky Zen">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Sky Zen">Sắc trời</h3>
+          <p data-en="Warm sunset &amp; sky gradient mood cockpit with 4 sky themes and solar/lunar calendar clock.">Tông màu hoàng hôn &amp; bầu trời dịu mắt thư giãn với 4 sắc thái đổi nhanh kèm lịch âm dương tiện lợi.</p>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="dash-thumb">
+          <img src="img/dash-jethud.webp" width="1280" height="720" loading="lazy" alt="Bảng lái Chiến đấu cơ Jet HUD">
+          <span class="dash-badge paid" data-en="20,000đ · Lifetime">20.000đ · Vĩnh viễn</span>
+        </div>
+        <div class="dash-body">
+          <h3 data-en="Fighter Jet HUD">Chiến đấu cơ</h3>
+          <p data-en="Emerald radar-green fighter cockpit with live compass tape, vertical speed ladder &amp; HUD reticle.">Buồng lái chiến đấu cơ xanh radar độc đáo với thước la bàn GPS chạy thật và thước đo tốc độ dọc.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="dash-bundle">
+      <div>
+        <h4 data-en="Standard themes 20,000đ each (or all 9 for 120,000đ) · VIP themes 50,000đ each">Bảng lái thường 20.000đ / mẫu (trọn bộ 9 mẫu 120.000đ) · Bảng lái VIP 50.000đ / mẫu</h4>
+        <p data-en="Minimal dashboard is included free with every TPlay Auto account. Purchased standard &amp; VIP dashboards stay linked to your account permanently — even when switching phones.">Bảng lái <b>Tối giản</b> được tặng miễn phí cùng tài khoản TPlay Auto. Các bảng lái thường và <b>Xe của VIP / VIP 2</b> đã mua gắn <b>vĩnh viễn theo tài khoản</b>, đổi điện thoại mới vẫn giữ nguyên.</p>
+      </div>
+      <a class="btn amber" href="#tplay-auto" data-en="Get TPlay Auto">Tải TPlay Auto ngay</a>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="band gray">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow" data-en="SIMPLE PRICING">BẢNG GIÁ DÙNG CHUNG</p>
+      <h2 data-en="One plan unlocks both apps.">Một gói duy nhất. Mở khóa cả hai ứng dụng.</h2>
+      <p class="sub" data-en="Start with a 7-day free trial — no credit card required. Instant automatic activation via VietQR or PayPal.">Dùng thử miễn phí 7 ngày, không cần thẻ. Thanh toán chuyển khoản VietQR tự kích hoạt trong 5–15 giây hoặc PayPal/Thẻ quốc tế. Mỗi tài khoản dùng trên 1 điện thoại (dùng được cả TPlay Auto &amp; TPlay Lite).</p>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <div class="name" data-en="1 Month">Gói 1 Tháng</div>
+        <div class="price" data-en="US$5">50.000đ</div>
+        <div class="sub-price" data-en="30 days · Auto &amp; Lite">30 ngày · Dùng cả Auto &amp; Lite</div>
+      </div>
+      <div class="plan featured">
+        <span class="plan-tag" data-en="MOST POPULAR">TIẾT KIỆM NHẤT</span>
+        <div class="name" data-en="1 Year">Gói 1 Năm</div>
+        <div class="price" data-en="US$15">100.000đ</div>
+        <div class="sub-price" data-en="365 days · Auto &amp; Lite">365 ngày · Dùng cả Auto &amp; Lite</div>
+      </div>
+      <div class="plan">
+        <div class="name" data-en="Lifetime">Gói Vĩnh Viễn</div>
+        <div class="price" data-en="US$30">300.000đ</div>
+        <div class="sub-price" data-en="One-time payment · Forever">Trả 1 lần · Dùng trọn đời</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT -->
+<section id="support" class="band light">
+  <div class="wrap center">
+    <p class="eyebrow" data-en="COMMUNITY &amp; SUPPORT">HỖ TRỢ KHÁCH HÀNG</p>
+    <h2 data-en="We&#x27;re here to help.">Cần hỗ trợ cài đặt?</h2>
+    <p class="sub" data-en="Join our community group for quick setup tips, car compatibility help, and updates.">Tham gia nhóm cộng đồng để được hướng dẫn cài đặt nhanh, chia sẻ kinh nghiệm theo từng dòng xe và cập nhật bản mới.</p>
+    <div class="support-row">
+      <a class="support-btn vi-only" href="https://zalo.me/g/epn5z0myyjj6p8f47rbc" target="_blank" rel="noopener">Nhóm hỗ trợ Zalo</a>
+      <a class="support-btn" href="https://www.facebook.com/share/g/1A64SE6KYq/" target="_blank" rel="noopener" data-en="Facebook Support Group">Nhóm hỗ trợ Facebook</a>
+    </div>
+  </div>
+</section>
+
+<!-- TPLAY LITE LINK (COMPACT AT BOTTOM) -->
+<section id="tplay-lite" class="band gray" style="padding:42px 0;">
+  <div class="wrap">
+    <div class="trust-box" style="margin-top:0;">
+      <div class="trust-icon">🛡</div>
+      <div class="trust-copy">
+        <h3 data-en="Looking for TPlay Lite? (Zero Developer Options · Android 8–10)">Cần phiên bản TPlay Lite? (Không cần Chế độ nhà phát triển · Android 8–10)</h3>
+        <p data-en="Lightweight edition for Banking &amp; VNeID safety or older Android 8–10 phones. Shares the exact same TPlay account.">Phiên bản gọn nhẹ, tắt hẳn Chế độ nhà phát triển để dùng Ngân hàng &amp; VNeID thoải mái hoặc chạy trên máy Android 8–10. Dùng chung tài khoản TPlay Auto.</p>
+      </div>
+      <a class="btn blue" href="lite.html" data-en="Go to TPlay Lite →">Xem trang TPlay Lite →</a>
+    </div>
+  </div>
+</section>
+
+<footer data-en="© TPlay · TPlay Auto &amp; TPlay Lite · tplay.io.vn">© TPlay · TPlay Auto &amp; TPlay Lite · tplay.io.vn</footer>
+
+<script>
+  var DRIVE = "";
+  function driveDirect(url) {
+    var m = url.match(/\/d\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/);
+    return m ? "https://drive.google.com/uc?export=download&id=" + m[1] : url;
+  }
+  if (DRIVE) {
+    var d = document.getElementById("drive");
+    if (d) { d.href = driveDirect(DRIVE); d.hidden = false; }
+  }
+
+  // Interactive galleries with dot indicators + full-screen lightbox zoom
+  [
+    ["auto-car-shots", "auto-car-nav"],
+    ["auto-app-shots", "auto-app-nav"]
+  ].forEach(function (ids) {
+    var box = document.getElementById(ids[0]), nav = document.getElementById(ids[1]);
+    if (!box || !nav) return;
+    var shots = box.querySelectorAll(".shot");
+    shots.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.setAttribute("aria-label", "Image " + (i + 1));
+      b.onclick = function () { box.scrollTo({ left: s.offsetLeft - box.offsetLeft - 4, behavior: "smooth" }); };
+      nav.appendChild(b);
+      var img = s.querySelector("img");
+      if (img) {
+        img.onclick = function () {
+          var z = document.createElement("div"); z.id = "zoom";
+          var im = document.createElement("img"); im.src = this.src; im.alt = this.alt;
+          z.appendChild(im); z.onclick = function () { z.remove(); };
+          document.body.appendChild(z);
+        };
+      }
+    });
+    function mark() {
+      var mid = box.scrollLeft + box.clientWidth / 2, best = 0, dist = 1e9;
+      shots.forEach(function (s, i) {
+        var c = s.offsetLeft - box.offsetLeft + s.offsetWidth / 2, k = Math.abs(c - mid);
+        if (k < dist) { dist = k; best = i; }
+      });
+      nav.querySelectorAll("button").forEach(function (b, i) { b.className = i === best ? "on" : ""; });
+    }
+    box.addEventListener("scroll", mark, { passive: true });
+    mark();
+  });
+  document.querySelectorAll(".dash-card img, .vip2-media img").forEach(function (img) {
+    img.onclick = function () {
+      var z = document.createElement("div"); z.id = "zoom";
+      var im = document.createElement("img"); im.src = this.src; im.alt = this.alt;
+      z.appendChild(im); z.onclick = function () { z.remove(); };
+      document.body.appendChild(z);
+    };
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { var z = document.getElementById("zoom"); if (z) z.remove(); }
+  });
+
+  // Language switcher (auto Vietnamese on vi browsers, English otherwise)
+  var LANG = (function () {
+    try { var saved = localStorage.getItem("tplay_lang"); if (saved === "vi" || saved === "en") return saved; } catch (e) {}
+    var l = (navigator.languages && navigator.languages[0]) || navigator.language || "vi";
+    return /^vi/i.test(l) ? "vi" : "en";
+  })();
+
+  var updateAuto = null;
+
+  function renderAutoUpdate() {
+    var u = updateAuto;
+    if (!u || !u.apk) return;
+    var en = LANG === "en";
+    ["dl-auto-hero", "dl-auto-sec", "dl-auto-vip2"].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.href = u.apk;
+    });
+    ["dl-auto-text", "dl-auto-sec-text"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = (en ? "Download TPlay Auto " : "Tải TPlay Auto ") + u.version;
+    });
+    var mb = u.size ? " · " + (u.size / 1048576).toFixed(0) + " MB" : "";
+    var meta = document.getElementById("meta-auto");
+    if (meta) {
+      meta.textContent = en
+        ? "v" + u.version + " · " + u.date + mb + " · Android 8.0+"
+        : "Phiên bản " + u.version + " · " + u.date + mb + " · Android 8.0+";
+    }
+    var ul = document.getElementById("auto-news");
+    if (ul && !en && u.notes && u.notes.length) {
+      ul.innerHTML = "";
+      u.notes.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; ul.appendChild(li); });
+      document.getElementById("auto-news-title").textContent = "Có gì mới trong TPlay Auto " + u.version;
+    }
+  }
+
+  function applyLang() {
+    var en = LANG === "en";
+    document.documentElement.lang = LANG;
+    document.title = en ? "TPlay Auto – Every Phone App & 12 Luxury VIP Dashboards" : "TPlay Auto – Đưa mọi ứng dụng & 12 Bảng lái VIP lên màn hình ô tô";
+    document.querySelectorAll("[data-en]").forEach(function (el) {
+      if (el.dataset.vi === undefined) el.dataset.vi = el.innerHTML;
+      el.innerHTML = en ? el.dataset.en : el.dataset.vi;
+    });
+    document.getElementById("lang").textContent = en ? "Tiếng Việt" : "English";
+    renderAutoUpdate();
+  }
+
+  document.getElementById("lang").onclick = function () {
+    LANG = LANG === "en" ? "vi" : "en";
+    try { localStorage.setItem("tplay_lang", LANG); } catch (e) {}
+    applyLang();
+  };
+  applyLang();
+
+  fetch("update.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (u) { updateAuto = u; renderAutoUpdate(); })
+    .catch(function () {});
+</script>
+</body>
+</html>
