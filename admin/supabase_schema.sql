@@ -154,3 +154,18 @@ begin
     );
   end loop;
 end $$;
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.app_users,
+  public.orders,
+  public.promos,
+  public.app_config,
+  public.app_logs,
+  public.app_crashes,
+  public.drive_stats,
+  public.drive_bad_reports,
+  public.push_notifications
+to authenticated;
+grant select on public.admin_emails to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
